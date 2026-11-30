@@ -14,8 +14,10 @@ the time it takes to make a coffee.
 `scenes.json` with 7 to 10 scenes. Each scene has:
 
 - `text`: the caption, as it should read.
-- `say`: what the voice reads. Same words as `text`, spelled for speech: "S S S I" not "SSSI", "A I" not "AI", no
-  dashes or brackets. Numbers in words.
+- Write numbers in words in `text` ("twelve kilometres"); the cards show the figures. Don't spell for speech:
+  code makes what the voice reads from `text` with `briefings/lexicon.json` (SSSI → "triple S I"). If a voice
+  mispronounces something, add a line to the lexicon, not to the script. `say_override` is for the rare scene that
+  needs different words spoken.
 - `visual.kind`: `title`, `map`, `stats`, `gaps` or `end`. Map scenes name the flags they show (`flags: ["F-01"]`)
   or `focus: "site"`.
 - `facts`: every figure or name the scene says or shows, each with `from` (a path into the record, e.g.

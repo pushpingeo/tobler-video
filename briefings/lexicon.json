@@ -1,0 +1,12 @@
+{
+  "_note": "How the voice should say things the text writes differently. Applied in code to each scene's text to make what the voice reads. Whole words only, case-sensitive. Add a line when a voice gets something wrong.",
+  "SSSI": "triple S I",
+  "SSSIs": "triple S Is",
+  "SAC": "S A C",
+  "SPA": "S P A",
+  "AI": "A I",
+  "km²": "square kilometres",
+  "Talla–Hart Fell": "Talla Hart Fell",
+  "'not checked'": "not checked",
+  "'nothing there'": "nothing there"
+}

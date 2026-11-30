@@ -36,7 +36,7 @@ const site = record.features.find((f) => f.properties.role === "site");
 const LEAD = 0.6, TAIL = 0.9; // silence before and after each scene's voice
 let at = 0;
 const scenes = brief.scenes.map((s, i) => {
-  const voice = timing?.[s.id] ?? s.say.split(/\s+/).length / 2.45;
+  const voice = timing?.[s.id] ?? s.text.split(/\s+/).length / 2.45;
   const sc = { ...s, i, start: at, voice, dur: LEAD + voice + TAIL };
   at += sc.dur;
   return sc;

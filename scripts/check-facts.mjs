@@ -20,6 +20,15 @@ export function resolve(rec, path) {
   return cur;
 }
 
+// What the voice reads is made from the caption text plus the lexicon, so a pronunciation is fixed once, not
+// hand-spelled in every script. Scenes may still give their own "say" for anything else (a pause, a rewording).
+const lexicon = JSON.parse(readFileSync(new URL("../briefings/lexicon.json", import.meta.url), "utf8"));
+const esc = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+export const spoken = (text) => Object.entries(lexicon).filter(([k]) => !k.startsWith("_"))
+  .sort((a, b) => b[0].length - a[0].length)
+  .reduce((t, [k, v]) => t.replace(new RegExp(`(?<![\\w'])${esc(k)}(?![\\w'])`, "g"), v), text);
+for (const s of brief.scenes) s.say = spoken(s.say_override ?? s.text);
+
 let bad = 0, n = 0;
 for (const s of brief.scenes) {
   for (const f of s.facts || []) {

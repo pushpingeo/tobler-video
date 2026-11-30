@@ -1,4 +1,4 @@
-scoop-hill: 9 scenes, 358 words, 2050 characters (about 143 s at 150 words a minute)
+scoop-hill: 9 scenes, 357 words, 2051 characters (about 143 s at 150 words a minute)
 Generate one MP3 per scene with the same voice and settings, named 01.mp3, 02.mp3 ...
 
 --- 01.mp3  (Intro) ---
@@ -11,13 +11,13 @@ The boundary came in as a file, in British National Grid. It's just under fifty-
 Tobler ran forty-one checks. Twelve things were flagged: eight on the site itself, four nearby. Seven checks couldn't be run. More on those at the end.
 
 --- 04.mp3  (Nature) ---
-Start with nature. The Dryfe Water S S S I touches the boundary, and there's ancient woodland on the site, which Scottish policy treats as irreplaceable. The River Tweed Special Area of Conservation is a kilometre and a half away. Castle Loch, protected for wintering birds, is twelve kilometres off. That's a long way, but geese don't read maps.
+Start with nature. The Dryfe Water triple S I touches the boundary, and there's ancient woodland on the site, which Scottish policy treats as irreplaceable. The River Tweed Special Area of Conservation is a kilometre and a half away. Castle Loch, protected for wintering birds, is twelve kilometres off. That's a long way, but geese don't read maps.
 
 --- 05.mp3  (Water) ---
 Water runs right through it. Dryfe Water, Piper Sike and the Murthar Burn all cross the site, and part of it is in a river flood zone. That means crossings, buffers and a flood risk assessment before any layout.
 
 --- 06.mp3  (People and heritage) ---
-People have lived here a long time. There's a scheduled enclosure on the site, and a standing stone near Poldean, just off its edge. The nearest homes are under a hundred metres away, so noise and shadow flicker need a proper study.
+People have lived here a long time. There's a scheduled enclosure on the site and a standing stone near Poldean, just off its edge. The nearest homes are under a hundred metres away, so noise and shadow flicker need a proper study.
 
 --- 07.mp3  (Infrastructure) ---
 The Gretna to Moffat power line crosses the site, and so do two pipelines, one gas, one ethylene. None of that rules anything out, but each needs the operator's agreement on crossings and safe distances.
@@ -26,4 +26,4 @@ The Gretna to Moffat power line crosses the site, and so do two pipelines, one g
 Now the gaps, which matter as much as the flags. Peat wasn't checked: Scotland's best map is licensed for non-commercial use only, and on upland wind, peat can make or break a layout. Existing turbines weren't checked either, because the service failed. With a wild land area seven kilometres away, the landscape picture is still open.
 
 --- 09.mp3  (Close) ---
-That's the screen. It's a desk study, not a survey. And not checked never means nothing there. The full report and map series sit behind this video, which was put together by A I, from the run.
+That's the screen. It's a desk study, not a survey, and not checked never means nothing there. The full report and map series sit behind this video, which was put together by A I from the run.

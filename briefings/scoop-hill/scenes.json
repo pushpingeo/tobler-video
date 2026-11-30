@@ -2,13 +2,12 @@
   "briefing": "scoop-hill",
   "run": "runs/scoop-hill.json",
   "written_by": "Claude (Opus 5.5), from the run record, following skills/video-briefing/SKILL.md",
-  "voice_note": "One MP3 per scene, same voice and settings, named 01.mp3 to 09.mp3. 'text' is the caption; 'say' is what the voice reads (spelled for speech).",
+  "voice_note": "One MP3 per scene, same voice and settings, named 01.mp3 to 09.mp3. 'text' is the caption; what the voice reads is made from it with briefings/lexicon.json (see script.txt).",
   "scenes": [
     {
       "id": "01",
       "title": "Intro",
       "text": "Hello. This is a short briefing on a desk screen Tobler ran for Scoop Hill, a possible onshore wind farm in the south of Scotland. Everything here comes from public data.",
-      "say": "Hello. This is a short briefing on a desk screen Tobler ran for Scoop Hill, a possible onshore wind farm in the south of Scotland. Everything here comes from public data.",
       "visual": {
         "kind": "title",
         "map": "locator"
@@ -30,7 +29,6 @@
       "id": "02",
       "title": "The site",
       "text": "The boundary came in as a file, in British National Grid. It's just under fifty-seven square kilometres of upland, rising from about eighty metres to over five hundred, and twenty-six kilometres from Dumfries.",
-      "say": "The boundary came in as a file, in British National Grid. It's just under fifty-seven square kilometres of upland, rising from about eighty metres to over five hundred, and twenty-six kilometres from Dumfries.",
       "visual": {
         "kind": "map",
         "focus": "site",
@@ -78,7 +76,6 @@
       "id": "03",
       "title": "At a glance",
       "text": "Tobler ran forty-one checks. Twelve things were flagged: eight on the site itself, four nearby. Seven checks couldn't be run. More on those at the end.",
-      "say": "Tobler ran forty-one checks. Twelve things were flagged: eight on the site itself, four nearby. Seven checks couldn't be run. More on those at the end.",
       "visual": {
         "kind": "stats"
       },
@@ -114,7 +111,6 @@
       "id": "04",
       "title": "Nature",
       "text": "Start with nature. The Dryfe Water SSSI touches the boundary, and there's ancient woodland on the site, which Scottish policy treats as irreplaceable. The River Tweed Special Area of Conservation is a kilometre and a half away. Castle Loch, protected for wintering birds, is twelve kilometres off. That's a long way, but geese don't read maps.",
-      "say": "Start with nature. The Dryfe Water S S S I touches the boundary, and there's ancient woodland on the site, which Scottish policy treats as irreplaceable. The River Tweed Special Area of Conservation is a kilometre and a half away. Castle Loch, protected for wintering birds, is twelve kilometres off. That's a long way, but geese don't read maps.",
       "visual": {
         "kind": "map",
         "focus": "flags",
@@ -156,7 +152,6 @@
       "id": "05",
       "title": "Water",
       "text": "Water runs right through it. Dryfe Water, Piper Sike and the Murthar Burn all cross the site, and part of it is in a river flood zone. That means crossings, buffers and a flood risk assessment before any layout.",
-      "say": "Water runs right through it. Dryfe Water, Piper Sike and the Murthar Burn all cross the site, and part of it is in a river flood zone. That means crossings, buffers and a flood risk assessment before any layout.",
       "visual": {
         "kind": "map",
         "focus": "flags",
@@ -184,7 +179,6 @@
       "id": "06",
       "title": "People and heritage",
       "text": "People have lived here a long time. There's a scheduled enclosure on the site and a standing stone near Poldean, just off its edge. The nearest homes are under a hundred metres away, so noise and shadow flicker need a proper study.",
-      "say": "People have lived here a long time. There's a scheduled enclosure on the site, and a standing stone near Poldean, just off its edge. The nearest homes are under a hundred metres away, so noise and shadow flicker need a proper study.",
       "visual": {
         "kind": "map",
         "focus": "flags",
@@ -218,7 +212,6 @@
       "id": "07",
       "title": "Infrastructure",
       "text": "The Gretna to Moffat power line crosses the site, and so do two pipelines, one gas, one ethylene. None of that rules anything out, but each needs the operator's agreement on crossings and safe distances.",
-      "say": "The Gretna to Moffat power line crosses the site, and so do two pipelines, one gas, one ethylene. None of that rules anything out, but each needs the operator's agreement on crossings and safe distances.",
       "visual": {
         "kind": "map",
         "focus": "flags",
@@ -246,7 +239,6 @@
       "id": "08",
       "title": "What we don't know",
       "text": "Now the gaps, which matter as much as the flags. Peat wasn't checked: Scotland's best map is licensed for non-commercial use only, and on upland wind, peat can make or break a layout. Existing turbines weren't checked either, because the service failed. With a wild land area seven kilometres away, the landscape picture is still open.",
-      "say": "Now the gaps, which matter as much as the flags. Peat wasn't checked: Scotland's best map is licensed for non-commercial use only, and on upland wind, peat can make or break a layout. Existing turbines weren't checked either, because the service failed. With a wild land area seven kilometres away, the landscape picture is still open.",
       "visual": {
         "kind": "gaps",
         "flags": [
@@ -278,7 +270,6 @@
       "id": "09",
       "title": "Close",
       "text": "That's the screen. It's a desk study, not a survey, and 'not checked' never means 'nothing there'. The full report and map series sit behind this video, which was put together by AI from the run.",
-      "say": "That's the screen. It's a desk study, not a survey. And not checked never means nothing there. The full report and map series sit behind this video, which was put together by A I, from the run.",
       "visual": {
         "kind": "end"
       },
