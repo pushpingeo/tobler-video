@@ -183,7 +183,7 @@ function build(s) {
   builtScene = s.i;
   $("#stage").classList.toggle("wide", s.plan.wide);
   $("#panel").style.display = s.plan.wide ? "none" : "";
-  $("#chip").textContent = s.plan.theme ? TOPIC[s.plan.theme][0] : s.visual.kind === "gaps" ? "Gaps" : "The site";
+  $("#chip").textContent = s.visual.kind === "gaps" ? "Gaps" : s.plan.theme ? TOPIC[s.plan.theme][0] : "The site";
   $("#chip").style.setProperty("--chip", s.visual.kind === "gaps" ? OCHRE : TOPIC[s.plan.theme]?.[1] || SITE);
   $("#scene-title").textContent = s.title;
   $("#cards").innerHTML = cardsFor(s).join("");
