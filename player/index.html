@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tobler video briefing</title>
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<div id="stage">
+  <div id="map"></div>
+  <div id="labels"></div>
+  <div id="shade"></div>
+
+  <header id="brand">
+    <img src="tobler.svg" alt="">
+    <div><b>Tobler</b><span id="brand-sub"></span></div>
+  </header>
+
+  <aside id="panel">
+    <div id="chip"></div>
+    <h2 id="scene-title"></h2>
+    <div id="cards"></div>
+  </aside>
+
+  <section id="full"></section>
+
+  <div id="caption"><span></span></div>
+  <footer id="chapters"></footer>
+  <div id="voice"><i></i><i></i><i></i><i></i><span>AI narrator</span></div>
+</div>
+<script src="vendor/maplibre-gl.js"></script>
+<script type="module" src="player.js"></script>
+</body>
+</html>

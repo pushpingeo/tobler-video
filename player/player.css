@@ -1,0 +1,81 @@
+@font-face { font-family: "Public Sans"; src: url(fonts/public-sans-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Public Sans"; src: url(fonts/public-sans-latin-ext-wght-normal.woff2) format("woff2"); font-weight: 100 900; unicode-range: U+0100-024F, U+2013-2014, U+2019; }
+
+/* Tobler's palette (css/report.css) so the video sits beside the report and map series. */
+:root { --ink: #15303c; --sea: #2b6a80; --paper: #f3f6f6; --rule: #d6dfe0; --site: #d1352a; --muted: #5f6b73; --gap: #c98500; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ink); font-family: "Public Sans", system-ui, sans-serif; color: var(--ink); }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+#map { position: absolute; inset: 0; background: #e8eeee; }
+#labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#shade { position: absolute; inset: 0; background: var(--ink); opacity: 0; pointer-events: none; }
+
+#brand { position: absolute; top: 36px; left: 40px; display: flex; gap: 14px; align-items: center; background: rgba(255,255,255,.94);
+  padding: 12px 22px 12px 14px; border-radius: 12px; box-shadow: 0 2px 14px rgba(21,48,60,.12); }
+#brand img { width: 44px; height: 44px; }
+#brand b { display: block; font-size: 24px; letter-spacing: .01em; }
+#brand span { display: block; font-size: 17px; color: var(--muted); margin-top: 2px; }
+
+#panel { position: absolute; top: 0; right: 0; bottom: 0; width: 700px; background: var(--paper); padding: 72px 56px 150px; border-left: 1px solid var(--rule); }
+#chip { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+#chip::before { content: ""; width: 14px; height: 14px; border-radius: 3px; background: var(--chip, var(--sea)); }
+#panel h2 { font-size: 54px; line-height: 1.08; font-weight: 750; margin: 14px 0 36px; letter-spacing: -.01em; }
+#cards { display: flex; flex-direction: column; gap: 18px; }
+.card { background: #fff; border-radius: 14px; padding: 20px 24px 20px 26px; border-left: 8px solid var(--c, var(--sea)); box-shadow: 0 1px 3px rgba(21,48,60,.08);
+  will-change: opacity, transform; }
+.card small { display: block; font-size: 17px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.card div { font-size: 31px; font-weight: 650; line-height: 1.2; margin-top: 6px; }
+.card p { font-size: 20px; line-height: 1.35; color: #3b4b52; margin-top: 8px; }
+.card.gap { border-left-color: var(--gap); background: repeating-linear-gradient(135deg, #fff 0 18px, #fbf6ec 18px 36px); }
+.card.gap small { color: #8a5b00; }
+
+#full { position: absolute; inset: 0; display: none; color: #fff; }
+#full.on { display: block; }
+
+/* Title scene */
+.title-block { position: absolute; left: 120px; bottom: 260px; max-width: 1000px; }
+.title-block .eyebrow { font-size: 24px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #9fc3cf; }
+.title-block h1 { font-size: 132px; line-height: .95; font-weight: 800; letter-spacing: -.025em; margin: 18px 0 26px; }
+.title-block p { font-size: 34px; line-height: 1.3; color: #d7e6ea; }
+
+/* Stats scene */
+.stats { position: absolute; left: 120px; right: 120px; top: 250px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
+.stat { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 20px; padding: 40px 44px; }
+.stat b { display: block; font-size: 170px; line-height: 1; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.stat span { display: block; font-size: 32px; margin-top: 14px; color: #d7e6ea; }
+.stat em { font-style: normal; display: block; font-size: 24px; margin-top: 10px; color: #9fc3cf; }
+.stat.flags b { color: #ff8a7a; } .stat.gaps b { color: #f2b24a; }
+.stats-head { position: absolute; left: 120px; top: 130px; font-size: 30px; color: #9fc3cf; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; }
+
+/* End scene */
+.end { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 0 260px; }
+.end img { width: 120px; margin: 0 auto 30px; background: #fff; border-radius: 26px; padding: 14px; }
+.end h1 { font-size: 76px; font-weight: 800; letter-spacing: -.02em; }
+.end p { font-size: 28px; line-height: 1.45; color: #d7e6ea; margin-top: 26px; }
+.end .small { font-size: 21px; color: #9fc3cf; margin-top: 44px; line-height: 1.6; }
+
+/* Map labels drawn in HTML so they use the house font. */
+.lab { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font-size: 22px; font-weight: 650; color: var(--ink);
+  background: rgba(255,255,255,.93); padding: 6px 12px; border-radius: 8px; border-bottom: 4px solid var(--c); box-shadow: 0 1px 6px rgba(21,48,60,.18); }
+.lab::after { content: ""; position: absolute; left: 50%; top: 100%; margin-top: 4px; width: 2px; height: var(--stalk, 8px); background: var(--c); }
+.lab em { font-style: normal; font-weight: 500; color: var(--muted); margin-left: 8px; }
+.lab.site { --c: var(--site); font-size: 26px; }
+.town { position: absolute; transform: translate(-50%, -50%); font-size: 20px; font-weight: 600; color: #4a5a61; text-shadow: 0 0 4px #fff, 0 0 4px #fff; }
+.town::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #4a5a61; margin-right: 8px; vertical-align: 1px; }
+
+#caption { position: absolute; left: 0; right: 700px; bottom: 96px; display: flex; justify-content: center; padding: 0 70px; }
+#caption span { background: rgba(21,48,60,.88); color: #fff; font-size: 30px; line-height: 1.35; padding: 12px 22px; border-radius: 10px; text-align: center; max-width: 1080px; }
+#caption:empty, #caption span:empty { display: none; }
+#stage.wide #caption { right: 0; }
+
+#chapters { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: var(--ink); display: flex; gap: 6px; padding: 18px 40px; }
+#chapters div { flex: var(--w) 1 0; position: relative; height: 28px; }
+#chapters div::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; border-radius: 3px; background: rgba(255,255,255,.18); }
+#chapters div i { position: absolute; left: 0; bottom: 0; height: 5px; border-radius: 3px; background: #fff; width: var(--p); }
+#chapters div span { position: absolute; left: 0; top: -2px; font-size: 15px; color: rgba(255,255,255,.55); letter-spacing: .05em; white-space: nowrap; }
+#chapters div.now span { color: #fff; }
+
+#voice { position: absolute; right: 740px; top: 44px; display: flex; align-items: center; gap: 5px; background: rgba(21,48,60,.88); color: #fff; padding: 12px 18px; border-radius: 30px; font-size: 18px; }
+#voice i { display: block; width: 5px; border-radius: 3px; background: #9fc3cf; height: var(--h, 10px); }
+#voice span { margin-left: 8px; }
+#stage.wide #voice { right: 40px; }

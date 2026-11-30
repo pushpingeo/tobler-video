@@ -1,0 +1,27 @@
+{
+  "name": "tobler-video",
+  "version": "1.0.0",
+  "description": "Narrated video briefings from Tobler runs",
+  "scripts": {
+    "check": "node scripts/check-facts.mjs briefings/scoop-hill/scenes.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pushpingeo/tobler-video.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/pushpingeo/tobler-video/issues"
+  },
+  "homepage": "https://github.com/pushpingeo/tobler-video#readme",
+  "dependencies": {
+    "d3-array": "^3.2.5",
+    "d3-geo": "^3.1.2",
+    "maplibre-gl": "^5.24.1"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  },
+  "private": true
+}

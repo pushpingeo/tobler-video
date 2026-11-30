@@ -1,0 +1,19 @@
+name: stills
+# Draws chosen moments of a briefing with the real basemap (OpenFreeMap), which the build workspace can't reach.
+on:
+  workflow_dispatch:
+    inputs:
+      brief: { description: "briefing", default: "scoop-hill" }
+      moments: { description: "scene@fraction, space separated", default: "01@0.6 02@0.8 03@0.85 04@0.85 05@0.8 06@0.85 07@0.85 08@0.85 09@0.7" }
+jobs:
+  stills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: TILES=1 node scripts/stills.mjs ${{ inputs.brief }} ${{ inputs.moments }}
+      - uses: actions/upload-artifact@v4
+        with: { name: stills, path: out/stills }
