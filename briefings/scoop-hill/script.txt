@@ -1,14 +1,14 @@
-scoop-hill: 9 scenes, 357 words, 2051 characters (about 143 s at 150 words a minute)
+scoop-hill: 9 scenes, 376 words, 2165 characters (about 150 s at 150 words a minute)
 Generate one MP3 per scene with the same voice and settings, named 01.mp3, 02.mp3 ...
 
 --- 01.mp3  (Intro) ---
 Hello. This is a short briefing on a desk screen Tobler ran for Scoop Hill, a possible onshore wind farm in the south of Scotland. Everything here comes from public data.
 
 --- 02.mp3  (The site) ---
-The boundary came in as a file, in British National Grid. It's just under fifty-seven square kilometres of upland, rising from about eighty metres to over five hundred, and twenty-six kilometres from Dumfries.
+Scoop Hill is just under fifty-seven square kilometres of upland, rising from about eighty metres to over five hundred. The nearest town is Dumfries, twenty-six kilometres away, and the coast is about thirty kilometres off.
 
 --- 03.mp3  (At a glance) ---
-Tobler ran forty-one checks. Twelve things were flagged: eight on the site itself, four nearby. Seven checks couldn't be run. More on those at the end.
+Tobler looked at forty-one kinds of constraint, from protected habitats to pipelines. Twelve turned up something that needs a closer look: eight on the site itself, four nearby. Seven couldn't be looked at. More on those at the end.
 
 --- 04.mp3  (Nature) ---
 Start with nature. The Dryfe Water triple S I touches the boundary, and there's ancient woodland on the site, which Scottish policy treats as irreplaceable. The River Tweed Special Area of Conservation is a kilometre and a half away. Castle Loch, protected for wintering birds, is twelve kilometres off. That's a long way, but geese don't read maps.
@@ -23,7 +23,7 @@ People have lived here a long time. There's a scheduled enclosure on the site an
 The Gretna to Moffat power line crosses the site, and so do two pipelines, one gas, one ethylene. None of that rules anything out, but each needs the operator's agreement on crossings and safe distances.
 
 --- 08.mp3  (What we don't know) ---
-Now the gaps, which matter as much as the flags. Peat wasn't checked: Scotland's best map is licensed for non-commercial use only, and on upland wind, peat can make or break a layout. Existing turbines weren't checked either, because the service failed. With a wild land area seven kilometres away, the landscape picture is still open.
+Now the gaps, which matter as much as what was found. Peat wasn't checked: Scotland's best map is licensed for non-commercial use only, and on upland wind, peat can make or break a layout. Existing turbines weren't checked either, because the service failed. With a wild land area seven kilometres away, the landscape picture is still open.
 
 --- 09.mp3  (Close) ---
-That's the screen. It's a desk study, not a survey, and not checked never means nothing there. The full report and map series sit behind this video, which was put together by A I from the run.
+That's the screen. It's a desk study, not a survey, and not checked never means nothing there. The full report and maps are at ask Tobler dot com. This video was put together by A I, from the screen itself.

@@ -33,12 +33,14 @@ let bad = 0, n = 0;
 for (const s of brief.scenes) {
   for (const f of s.facts || []) {
     n++;
+    for (const a of f.also || []) { const g = resolve(record, a.from); if (g !== a.value) { bad++; console.log(`✗ scene ${s.id} ${f.label}: ${a.from} is ${g}, script says ${a.value}`); } }
     const got = resolve(record, f.from);
     const ok = typeof f.value === "number" ? Math.abs(got - f.value) < 1e-9
       : typeof got === "string" && got.includes(f.value);
     // A number on screen must be the record's number, rounded: 12.55 may show as 12.6 or 13, never 14.
     const shownNums = typeof f.value === "number" ? (String(f.shown ?? "").match(/\d+(\.\d+)?/g) || []).map(Number) : [];
-    const roundsOk = shownNums.every((x) => [0, 1, 2, 3].some((d) => Math.abs(+f.value.toFixed(d) - x) < 1e-9 || Math.abs(f.value * 1000 - x) < 1)
+    const vals = [f.value, ...(f.also || []).map((a) => a.value)];
+    const roundsOk = shownNums.every((x) => vals.some((v) => [0, 1, 2, 3].some((d) => Math.abs(+v.toFixed(d) - x) < 1e-9 || Math.abs(v * 1000 - x) < 1))
       || /km²|²/.test(f.shown) && x === 2);
     if (!roundsOk) { bad++; console.log(`✗ scene ${s.id} ${f.label}: shows ${f.shown}, record has ${f.value}`); continue; }
     if (!ok) { bad++; console.log(`✗ scene ${s.id} ${f.label}: ${f.from} is ${JSON.stringify(got)?.slice(0, 80)}, script says ${JSON.stringify(f.value)}`); }

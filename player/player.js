@@ -74,8 +74,13 @@ function plan(s) {
   // Label the nearest piece of evidence per flag (water: up to three named burns). Catalogue-style names
   // ("Ancient Woodland Inventory, Scotland (NatureScot)") give way to the flag's own short name.
   const seen = new Set();
-  const labels = flags.flatMap((f) => (f.evidence || []).filter((e) => e.fid && featById[e.fid]).sort((a, b) => a.distance_km - b.distance_km)
-    .filter((e) => f.theme !== "water" || featById[e.fid].geometry.type.includes("Line")).slice(0, f.theme === "water" ? 3 : 1)
+  // Things the scene names come first (the voice says "a standing stone near Poldean", so that's what gets a
+  // label), then the nearest.
+  const said = (s.text + " " + s.facts.map((f) => `${f.label} ${f.shown ?? ""} ${f.from}`).join(" ")).toLowerCase();
+  const named = (e) => said.includes(`[${e.fid.toLowerCase()}]`) || said.includes(plainName(e.name).toLowerCase()) || said.includes(e.name.toLowerCase());
+  const labels = flags.flatMap((f) => (f.evidence || []).filter((e) => e.fid && featById[e.fid])
+    .sort((a, b) => (named(b) - named(a)) || (a.distance_km - b.distance_km))
+    .filter((e) => f.theme !== "water" || featById[e.fid].geometry.type.includes("Line")).slice(0, f.theme === "water" ? 3 : f.theme === "heritage" ? 2 : 1)
     .map((e) => ({ fid: e.fid, name: /\(|Inventory|^Water body$|^Homes/.test(e.name) ? (f.label_short || f.what.split(" (")[0]) : plainName(e.name), sub: e.band,
       c: (TOPIC[f.theme] || TOPIC["material-assets"])[1] })))
     .filter((l) => !seen.has(l.name) && seen.add(l.name));
@@ -139,7 +144,7 @@ function setFocus(s, k) {
 
 function cameraFor(s) {
   const wide = s.plan.wide;
-  const pad = { top: 250, bottom: 270, left: 110, right: wide ? 110 : 820 };
+  const pad = { top: 230, bottom: 280, left: 110, right: wide ? 110 : 820 };
   const cam = map.cameraForBounds(s.plan.camera.box, { padding: pad, maxZoom: 12.2 });
   return { center: cam.center.toArray ? cam.center.toArray() : [cam.center.lng, cam.center.lat], zoom: cam.zoom };
 }
@@ -165,12 +170,13 @@ function fullFor(s) {
   if (s.visual.kind === "title") return `<div class="title-block"><div class="eyebrow">Tobler screening briefing</div><h1>${run.site.name}</h1>
     <p>${run.site.area_km2.toFixed(1)} km² · ${run.site.asset_label} · ${run.site.stage}</p></div>`;
   if (s.visual.kind === "stats") return `<div class="stats-head">At a glance</div><div class="stats">
-    <div class="stat"><b data-n="${h.checks}">0</b><span>checks run</span><em>out to ${run.reach.furthest_km} km</em></div>
-    <div class="stat flags"><b data-n="${h.flags}">0</b><span>flags</span><em>${h.direct} on the site · ${h.in_range} nearby</em></div>
-    <div class="stat gaps"><b data-n="${h.not_checked}">0</b><span>not checked</span><em>said plainly, not hidden</em></div></div>`;
+    <div class="stat"><b data-n="${h.checks}">0</b><span>kinds of constraint looked at</span><em>protected habitats to pipelines</em></div>
+    <div class="stat flags"><b data-n="${h.flags}">0</b><span>need a closer look</span><em>${h.direct} on the site · ${h.in_range} nearby</em></div>
+    <div class="stat gaps"><b data-n="${h.not_checked}">0</b><span>couldn't be looked at</span><em>listed, with the reason</em></div></div>`;
   if (s.visual.kind === "end") {
-    return `<div class="end"><img src="tobler.svg" alt=""><h1>Desk screen, not a survey</h1>
-    <p>Not checked never means nothing there. The full report, the map series and every source with its licence are linked from the run.</p>
+    return `<div class="end"><div class="end-main"><div><img class="logo" src="tobler.svg" alt=""><h1>Desk screen, not a survey</h1>
+    <p>“Not checked” never means “nothing there”. The full report, the map series and every source with its licence are at <b>asktobler.com</b>.</p></div>
+    <figure class="qr"><img src="qr-asktobler.svg" alt="QR code for asktobler.com"><figcaption>asktobler.com</figcaption></figure></div>
     <p class="small">Run ${run.id} · ${new Date(run.finished_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} · model ${run.model}<br>
     Script written by AI from the run record · Voice: ElevenLabs · Map data: Natural Earth, ONS (OGL v3), and the sources in the report</p></div>`;
   }
@@ -190,41 +196,121 @@ function build(s) {
   $("#full").innerHTML = fullFor(s);
   $("#full").classList.toggle("on", s.plan.wide);
   $("#labels").innerHTML = "";
+  $("#inset").innerHTML = s.visual.inset ? insetSvg() : "";
+  placements = new Map();
   chapters.querySelectorAll("div").forEach((d, i) => d.classList.toggle("now", i === s.i));
 }
 
 // Captions: the sentence being spoken, with sentence times shared out by length.
 function captionAt(s, lt) {
-  const parts = s.text.match(/[^.!?:]+[.!?:]+["']?|\S[^.!?:]*$/g) || [s.text];
+  const parts = s.text.match(/.+?[.!?:]['"’”]?(?=\s|$)|.+$/g) || [s.text];
   const total = parts.reduce((a, p) => a + p.length, 0);
   let acc = LEAD;
   for (const p of parts) { const d = (p.length / total) * s.voice; if (lt < acc + d) return p.trim(); acc += d; }
   return lt < LEAD + s.voice + 0.3 ? parts.at(-1).trim() : "";
 }
 
+// ---- Labels with leader lines ----------------------------------------------------------------------------------
+// Each label is placed once, when it first appears, at the free spot round its point that costs least: clear of
+// other labels, the header, the panel and the caption; off the site; on the outward side; balanced left and right.
+// Its screen offset is then kept for the scene, so labels don't hop as the camera drifts.
+const measure = document.createElement("canvas").getContext("2d");
+const textW = (txt, weight = 650, size = 22) => { measure.font = `${weight} ${size}px "Public Sans"`; return measure.measureText(txt).width; };
+const KEEP_OUT = [[20, 20, 460, 125], [990, 30, 1200, 105], [1220, 0, 1920, 1080], [40, 830, 1180, 1080]]; // header, voice chip, panel, caption+chapters
+const AREA = [24, 130, 1196, 828];
+let placements = new Map();
+const overlap = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+
+const cross = (a, b, c, d) => { // do segments ab and cd cross?
+  const o = (p, q, r) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x));
+  return o(a, b, c) !== o(a, b, d) && o(c, d, a) !== o(c, d, b);
+};
+const edgePoint = (p, cx, cy, w, h) => ({ x: clamp(p.x, cx - w / 2, cx + w / 2), y: clamp(p.y, cy - h / 2, cy + h / 2) });
+
+function place(l, p, others, siteBoxPx, mid, anchors, leaders) {
+  const w = textW(l.name) + textW(l.sub, 500) + 44, h = 44;
+  let best = null;
+  for (const ang of [-55, -125, -35, -145, 35, 145, 55, 125, -90, 90, 0, 180]) {
+    for (const r of [60, 95, 135, 180, 240, 310]) {
+      const a = (ang * Math.PI) / 180, cx = p.x + r * Math.cos(a), cy = p.y + r * Math.sin(a);
+      const box = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
+      let cost = r * 0.6;
+      cost += others.reduce((c, o) => c + overlap(box, o) * 4, 0);
+      cost += KEEP_OUT.some((o) => overlap(box, o) > 0) ? 1e6 : 0; // never under the header, panel or caption
+      const out = (box[0] < AREA[0] ? AREA[0] - box[0] : 0) + (box[2] > AREA[2] ? box[2] - AREA[2] : 0) + (box[1] < AREA[1] ? AREA[1] - box[1] : 0) + (box[3] > AREA[3] ? box[3] - AREA[3] : 0);
+      cost += out ? 1e6 + out : 0; // never off the map area
+      cost += overlap(box, siteBoxPx) * 1.2; // over the site is allowed but not liked
+      cost += anchors.reduce((c, q) => c + overlap(box, [q.x - 14, q.y - 14, q.x + 14, q.y + 14]) * 8, 0); // never hide a point
+      if (p.x > box[0] - 16 && p.x < box[2] + 16 && p.y > box[1] - 16 && p.y < box[3] + 16) cost += 1e5; // a label needs a visible leader
+      // Balance: lean towards the side of the map with fewer labels so far.
+      const left = others.filter((o) => (o[0] + o[2]) / 2 < mid.x).length, right = others.length - left;
+      cost += (cx < mid.x ? left - right : right - left) * 45;
+      const e = edgePoint(p, cx, cy, w, h);
+      cost += leaders.filter(([a, b]) => cross(p, e, a, b)).length * 900; // leaders don't cross
+      cost += others.filter((o) => cross(p, e, { x: o[0], y: o[1] }, { x: o[2], y: o[3] }) || cross(p, e, { x: o[0], y: o[3] }, { x: o[2], y: o[1] })).length * 600; // or run under labels
+      const outward = (cx - mid.x) * (p.x - mid.x) + (cy - mid.y) * (p.y - mid.y);
+      if (outward < 0) cost += 60; // labels pointing back across the site read badly
+      if (!best || cost < best.cost) best = { cost, dx: cx - p.x, dy: cy - p.y, w, h };
+    }
+  }
+  return best;
+}
+
 function drawLabels(s, k) {
-  const out = [];
+  const html = [], lines = [];
   const pt = map.project(siteMid);
-  if (s.visual.map === "locator" || s.visual.focus === "site") out.push(`<div class="lab site" style="left:${pt.x}px;top:${pt.y - 10}px">${run.site.name}</div>`);
+  if (s.visual.map === "locator" || s.visual.focus === "site") html.push(`<div class="lab site" style="left:${pt.x}px;top:${pt.y}px">${run.site.name}</div>`);
   if (!s.plan.wide) {
     for (const t of TILES ? [] : ref.towns) {
       const p = map.project([t.lon, t.lat]);
-      if (p.x > 60 && p.x < 1100 && p.y > 140 && p.y < 860) out.push(`<div class="town" style="left:${p.x}px;top:${p.y}px">${t.name}</div>`);
+      if (p.x > 60 && p.x < 1100 && p.y > 140 && p.y < 860) html.push(`<div class="town" style="left:${p.x}px;top:${p.y}px">${t.name}</div>`);
     }
-    const placed = [];
+    const sw = map.project([siteBox[0], siteBox[1]]), ne = map.project([siteBox[2], siteBox[3]]);
+    const siteBoxPx = [sw.x, ne.y, ne.x, sw.y];
+    const boxes = [], leaders = [];
+    const anchors = s.plan.labels.map((l) => map.project(anchorOf(featById[l.fid])));
     s.plan.labels.forEach((l, i) => {
       const a = ramp(k, 0.1 + i * 0.12, 0.25);
       if (!a) return;
       const p = map.project(anchorOf(featById[l.fid]));
-      const w = (l.name.length + l.sub.length) * 12.5 + 50, h = 46;
-      let y = p.y - 14, lift = 0;
-      // Lift a label until it clears the ones already placed; the stalk stretches to keep it tied to its point.
-      while (placed.some((b) => Math.abs(b.x - p.x) < (b.w + w) / 2 && Math.abs(b.y - y) < h) && lift < 400) { y -= 8; lift += 8; }
-      placed.push({ x: p.x, y, w });
-      out.push(`<div class="lab" style="--c:${l.c};--stalk:${8 + lift}px;left:${p.x}px;top:${y}px;opacity:${a}">${l.name}<em>${l.sub}</em></div>`);
+      if (!placements.has(l.fid)) placements.set(l.fid, place(l, p, boxes, siteBoxPx, pt, anchors.filter((_, j) => j !== i), leaders));
+      const q = placements.get(l.fid), cx = p.x + q.dx, cy = p.y + q.dy;
+      boxes.push([cx - q.w / 2 - 6, cy - q.h / 2 - 6, cx + q.w / 2 + 6, cy + q.h / 2 + 6]);
+      // Leader from the point to the nearest edge of the label.
+      const { x: ex, y: ey } = edgePoint(p, cx, cy, q.w, q.h);
+      leaders.push([p, { x: ex, y: ey }]);
+      lines.push(`<g opacity="${a}" stroke="${l.c}"><line x1="${p.x}" y1="${p.y}" x2="${ex}" y2="${ey}" stroke-width="2"/>
+        <circle cx="${p.x}" cy="${p.y}" r="6" fill="#fff" stroke-width="3"/></g>`);
+      html.push(`<div class="lab free" style="--c:${l.c};left:${cx}px;top:${cy}px;opacity:${a}">${l.name}<em>${l.sub}</em></div>`);
     });
   }
-  $("#labels").innerHTML = out.join("");
+  $("#labels").innerHTML = `<svg class="leaders" width="1920" height="1080">${lines.join("")}</svg>` + html.join("");
+}
+
+// Which nation the site is in, from the ONS outlines (ray casting; display only, Tobler's own test is in js/ukareas.js).
+function inRing([x, y], ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+const nationOf = (pt) => ref.nations.find((f) => (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).some((poly) => inRing(pt, poly[0])))?.properties.name;
+
+// A small locator for the site scene: Britain and Ireland, the nations' borders and a box round the site.
+function insetSvg() {
+  const B = [-8.4, 49.8, 2.0, 59.0], W = 250, H = 330;
+  const k = Math.cos((54.5 * Math.PI) / 180);
+  const sx = W / ((B[2] - B[0]) * k), sy = H / (B[3] - B[1]), sc = Math.min(sx, sy);
+  const xy = ([x, y]) => [((x - B[0]) * k * sc).toFixed(1), (H - (y - B[1]) * sc).toFixed(1)];
+  const path = (g) => (g.type === "Polygon" ? [g.coordinates] : g.coordinates).map((poly) => poly.map((ring) => "M" + ring.filter((_, i) => i % 3 === 0).map((c) => xy(c).join(",")).join("L") + "Z").join("")).join("");
+  const isles = ref.isles.map((f) => `<path d="${path(f.geometry)}"/>`).join("");
+  const [x, y] = xy(siteMid);
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><g fill="#e4ebeb" stroke="#9fb2b8" stroke-width=".8">${isles}</g>
+    <g fill="none" stroke="#9fb2b8" stroke-width=".8" stroke-dasharray="3 2">${ref.nations.map((f) => `<path d="${path(f.geometry)}"/>`).join("")}</g>
+    <rect x="${x - 9}" y="${y - 9}" width="18" height="18" fill="none" stroke="${SITE}" stroke-width="3"/></svg>
+    <span>${nationOf(siteMid) ?? run.site.name}</span>`;
 }
 
 // ---- render(t) ------------------------------------------------------------------------------------------------

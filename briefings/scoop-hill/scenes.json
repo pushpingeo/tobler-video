@@ -28,16 +28,11 @@
     {
       "id": "02",
       "title": "The site",
-      "text": "The boundary came in as a file, in British National Grid. It's just under fifty-seven square kilometres of upland, rising from about eighty metres to over five hundred, and twenty-six kilometres from Dumfries.",
+      "text": "Scoop Hill is just under fifty-seven square kilometres of upland, rising from about eighty metres to over five hundred. The nearest town is Dumfries, twenty-six kilometres away, and the coast is about thirty kilometres off.",
       "visual": {
         "kind": "map",
         "focus": "site",
-        "cards": [
-          "area",
-          "elevation",
-          "crs",
-          "town"
-        ]
+        "inset": true
       },
       "facts": [
         {
@@ -47,46 +42,46 @@
           "shown": "56.7 km²"
         },
         {
-          "label": "Lowest",
+          "label": "Height",
           "from": "tobler_run.elevation.min_m",
           "value": 83,
-          "shown": "83 m"
-        },
-        {
-          "label": "Highest",
-          "from": "tobler_run.elevation.max_m",
-          "value": 528,
-          "shown": "528 m"
-        },
-        {
-          "label": "Grid",
-          "from": "tobler_run.presentation_crs.epsg",
-          "value": "EPSG:27700",
-          "shown": "British National Grid"
+          "shown": "83 m to 528 m",
+          "also": [
+            {
+              "from": "tobler_run.elevation.max_m",
+              "value": 528
+            }
+          ]
         },
         {
           "label": "Nearest town",
           "from": "tobler_run.site.summary",
           "value": "nearest town Dumfries, 26.2 km",
           "shown": "Dumfries, 26 km"
+        },
+        {
+          "label": "Coast",
+          "from": "tobler_run.site.summary",
+          "value": "32.5 km from the coast",
+          "shown": "32.5 km away"
         }
       ]
     },
     {
       "id": "03",
       "title": "At a glance",
-      "text": "Tobler ran forty-one checks. Twelve things were flagged: eight on the site itself, four nearby. Seven checks couldn't be run. More on those at the end.",
+      "text": "Tobler looked at forty-one kinds of constraint, from protected habitats to pipelines. Twelve turned up something that needs a closer look: eight on the site itself, four nearby. Seven couldn't be looked at. More on those at the end.",
       "visual": {
         "kind": "stats"
       },
       "facts": [
         {
-          "label": "Checks",
+          "label": "Constraints looked at",
           "from": "tobler_run.headline.checks",
           "value": 41
         },
         {
-          "label": "Flags",
+          "label": "Need a closer look",
           "from": "tobler_run.headline.flags",
           "value": 12
         },
@@ -101,7 +96,7 @@
           "value": 4
         },
         {
-          "label": "Not checked",
+          "label": "Couldn't be looked at",
           "from": "tobler_run.headline.not_checked",
           "value": 7
         }
@@ -238,7 +233,7 @@
     {
       "id": "08",
       "title": "What we don't know",
-      "text": "Now the gaps, which matter as much as the flags. Peat wasn't checked: Scotland's best map is licensed for non-commercial use only, and on upland wind, peat can make or break a layout. Existing turbines weren't checked either, because the service failed. With a wild land area seven kilometres away, the landscape picture is still open.",
+      "text": "Now the gaps, which matter as much as what was found. Peat wasn't checked: Scotland's best map is licensed for non-commercial use only, and on upland wind, peat can make or break a layout. Existing turbines weren't checked either, because the service failed. With a wild land area seven kilometres away, the landscape picture is still open.",
       "visual": {
         "kind": "gaps",
         "flags": [
@@ -269,7 +264,7 @@
     {
       "id": "09",
       "title": "Close",
-      "text": "That's the screen. It's a desk study, not a survey, and 'not checked' never means 'nothing there'. The full report and map series sit behind this video, which was put together by AI from the run.",
+      "text": "That's the screen. It's a desk study, not a survey, and 'not checked' never means 'nothing there'. The full report and maps are at asktobler.com. This video was put together by AI, from the screen itself.",
       "visual": {
         "kind": "end"
       },

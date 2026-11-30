@@ -79,3 +79,28 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--
 #voice i { display: block; width: 5px; border-radius: 3px; background: #9fc3cf; height: var(--h, 10px); }
 #voice span { margin-left: 8px; }
 #stage.wide #voice { right: 40px; }
+
+/* Leader-line labels */
+.leaders { position: absolute; left: 0; top: 0; overflow: visible; }
+.lab.free { transform: translate(-50%, -50%); border-bottom: 0; border-left: 5px solid var(--c); }
+.lab.free::after { display: none; }
+.lab.site { transform: translate(-50%, -50%); }
+.lab.site::after { display: none; }
+
+/* Locator inset */
+#inset { position: absolute; left: 40px; top: 140px; }
+#inset:empty { display: none; }
+#inset svg { display: block; background: rgba(255,255,255,.94); border-radius: 12px 12px 0 0; padding: 12px 12px 4px; box-sizing: content-box; box-shadow: 0 2px 14px rgba(21,48,60,.12); }
+#inset span { display: block; background: rgba(255,255,255,.94); border-radius: 0 0 12px 12px; padding: 4px 16px 12px; font-size: 18px; font-weight: 600; color: var(--muted); }
+
+/* End card with QR */
+.end { padding: 0 200px; }
+.end-main { display: flex; gap: 80px; align-items: center; text-align: left; }
+.end-main .logo { width: 96px; margin: 0 0 26px; }
+.end-main h1 { font-size: 72px; }
+.end-main p { font-size: 30px; }
+.end-main p b { color: #fff; }
+.qr { margin: 0; flex: none; background: #fff; border-radius: 22px; padding: 26px 26px 16px; text-align: center; }
+.qr img { width: 260px; height: 260px; display: block; image-rendering: pixelated; }
+.qr figcaption { font-size: 22px; font-weight: 700; color: var(--ink); margin-top: 10px; }
+.end .small { text-align: center; }
