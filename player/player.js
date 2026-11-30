@@ -62,7 +62,7 @@ function anchorOf(f) {
 }
 
 // Scheduled monument names read "Laverhay Cottage, enclosure 480m NNE of"; say it the way a person would.
-const plainName = (n) => n.replace(/^(.+?), (.+?) \d+m [NSEW]+ of.*$/, (_, place, what) => `${what[0].toUpperCase()}${what.slice(1)} near ${place}`);
+const plainName = (n) => n.replace(/^\d+\.\s*/, "").replace(/-\s+/, "–").replace(/^(.+?), (.+?) \d+m [NSEW]+ of.*$/, (_, place, what) => `${what[0].toUpperCase()}${what.slice(1)} near ${place}`);
 
 // ---- What each scene shows --------------------------------------------------------------------------------------
 function plan(s) {
@@ -139,7 +139,7 @@ function setFocus(s, k) {
 
 function cameraFor(s) {
   const wide = s.plan.wide;
-  const pad = { top: 170, bottom: 270, left: 110, right: wide ? 110 : 820 };
+  const pad = { top: 250, bottom: 270, left: 110, right: wide ? 110 : 820 };
   const cam = map.cameraForBounds(s.plan.camera.box, { padding: pad, maxZoom: 12.2 });
   return { center: cam.center.toArray ? cam.center.toArray() : [cam.center.lng, cam.center.lat], zoom: cam.zoom };
 }
