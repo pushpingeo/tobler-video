@@ -216,7 +216,7 @@ function captionAt(s, lt) {
 // Its screen offset is then kept for the scene, so labels don't hop as the camera drifts.
 const measure = document.createElement("canvas").getContext("2d");
 const textW = (txt, weight = 650, size = 22) => { measure.font = `${weight} ${size}px "Public Sans"`; return measure.measureText(txt).width; };
-const KEEP_OUT = [[20, 20, 460, 125], [990, 30, 1200, 105], [1220, 0, 1920, 1080], [40, 830, 1180, 1080]]; // header, voice chip, panel, caption+chapters
+const KEEP_OUT = [[20, 20, 460, 125], [1220, 0, 1920, 1080], [40, 830, 1180, 1080]]; // header, panel, caption+chapters
 const AREA = [24, 130, 1196, 828];
 let placements = new Map();
 const overlap = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
@@ -349,11 +349,9 @@ export async function render(t) {
     const b = el.querySelector("b"); b.textContent = Math.round(+b.dataset.n * ramp(lt, LEAD + i * (s.voice / 3.2), 1.2));
   });
 
-  // Captions, chapters, voice bars.
+  // Captions and chapters.
   $("#caption span").textContent = CAPTIONS ? captionAt(s, lt) : "";
   chapters.querySelectorAll("div").forEach((d, i) => d.style.setProperty("--p", `${i < s.i ? 100 : i > s.i ? 0 : 100 * k}%`));
-  const talking = lt > LEAD && lt < LEAD + s.voice;
-  document.querySelectorAll("#voice i").forEach((el, i) => el.style.setProperty("--h", `${talking ? 8 + 14 * Math.abs(Math.sin(t * (7 + i * 2.3) + i)) : 6}px`));
 
   await new Promise((r) => (map.loaded() && !map.isMoving() ? requestAnimationFrame(() => r()) : map.once("idle", r)));
   drawLabels(s, clamp((lt - 0.8) / Math.max(1, s.voice)));

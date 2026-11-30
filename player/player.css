@@ -75,10 +75,6 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--
 #chapters div span { position: absolute; left: 0; top: -2px; font-size: 15px; color: rgba(255,255,255,.55); letter-spacing: .05em; white-space: nowrap; }
 #chapters div.now span { color: #fff; }
 
-#voice { position: absolute; right: 740px; top: 44px; display: flex; align-items: center; gap: 5px; background: rgba(21,48,60,.88); color: #fff; padding: 12px 18px; border-radius: 30px; font-size: 18px; }
-#voice i { display: block; width: 5px; border-radius: 3px; background: #9fc3cf; height: var(--h, 10px); }
-#voice span { margin-left: 8px; }
-#stage.wide #voice { right: 40px; }
 
 /* Leader-line labels */
 .leaders { position: absolute; left: 0; top: 0; overflow: visible; }
