@@ -5,6 +5,7 @@ on:
     inputs:
       brief: { description: "briefing", default: "scoop-hill" }
       moments: { description: "scene@fraction, space separated", default: "01@0.6 02@0.8 03@0.85 04@0.85 05@0.8 06@0.85 07@0.85 08@0.85 09@0.7" }
+permissions: { contents: write }
 jobs:
   stills:
     runs-on: ubuntu-latest
@@ -17,3 +18,12 @@ jobs:
       - run: TILES=1 node scripts/stills.mjs ${{ inputs.brief }} ${{ inputs.moments }}
       - uses: actions/upload-artifact@v4
         with: { name: stills, path: out/stills }
+      # Artifacts can't be downloaded from the build workspace, so the frames are also committed to the `renders`
+      # branch (never main; plain pushes, no force).
+      - name: commit to renders branch
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mv out/stills /tmp/stills
+          if git ls-remote --exit-code origin renders; then git fetch --depth 1 origin renders && git checkout -B renders FETCH_HEAD; else git checkout --orphan renders && git rm -rqf . ; fi
+          rm -rf stills && mkdir -p stills && cp /tmp/stills/* stills/
+          git add stills && git commit -qm "stills: ${{ inputs.brief }} ${{ inputs.moments }}" && git push origin renders
