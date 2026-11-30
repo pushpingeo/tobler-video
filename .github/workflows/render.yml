@@ -1,0 +1,27 @@
+name: render
+# Films a briefing into an MP4 with the OpenFreeMap basemap and commits it to the `renders` branch (never main).
+on:
+  workflow_dispatch:
+    inputs:
+      brief: { description: "briefing", default: "scoop-hill" }
+      voice: { description: "voice folder under briefings/<brief>/audio", default: "hartley" }
+permissions: { contents: write }
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: node scripts/check-facts.mjs briefings/${{ inputs.brief }}/scenes.json
+      - run: TILES=1 node scripts/film.mjs ${{ inputs.brief }} ${{ inputs.voice }}
+      - name: commit to renders branch
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp out/${{ inputs.brief }}-${{ inputs.voice }}.mp4 /tmp/video.mp4
+          git fetch --depth 1 origin renders && git checkout -B renders FETCH_HEAD
+          mkdir -p videos && cp /tmp/video.mp4 videos/${{ inputs.brief }}-${{ inputs.voice }}.mp4
+          git add videos && git commit -qm "video: ${{ inputs.brief }} ${{ inputs.voice }} from ${GITHUB_SHA::7}" && git push origin renders

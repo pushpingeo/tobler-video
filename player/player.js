@@ -2,8 +2,9 @@
 // same page plays in a browser and is filmed frame by frame for the MP4 (scripts/film.mjs). Nothing animates on
 // its own clock; CSS transitions and MapLibre's camera easing are not used.
 //
-// Inputs: a run record (what Tobler found) and a briefing (scenes.json: what to say and show). Optional: timing.json
-// with the length of each scene's audio. Without it, scene lengths are estimated from the words.
+// Inputs: a run record (what Tobler found) and a briefing (scenes.json: what to say and show). With ?voice=name it
+// also reads timing-<name>.json (scripts/timing.mjs): each clip's length and pauses, so every sentence's caption,
+// card and number starts when the voice gets to it. Without a voice, lengths are estimated from the words.
 
 const P = new URLSearchParams(location.search);
 const BRIEF = P.get("b") || "scoop-hill";
@@ -26,18 +27,43 @@ const get = async (u) => (await fetch(u)).json();
 const brief = await get(`../briefings/${BRIEF}/scenes.json`);
 const record = await get(`../${brief.run}`);
 const ref = await get("data/reference.json");
-const timing = await fetch(`../briefings/${BRIEF}/timing.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const VOICE = P.get("voice");
+const timing = VOICE ? (await get(`../briefings/${BRIEF}/timing-${VOICE}.json`)).scenes : null;
 const run = record.tobler_run;
 const flagById = Object.fromEntries(run.flags.map((f) => [f.id, f]));
 const featById = Object.fromEntries(record.features.filter((f) => f.properties.fid).map((f) => [f.properties.fid, f]));
 const site = record.features.find((f) => f.properties.role === "site");
 
+// ---- Sentences and when each is spoken ----
+// A sentence ends at . ! ? or : followed by a space (so "asktobler.com" stays whole).
+function splitSentences(text) { return (text.match(/.+?[.!?:]['"’”]?(?=\s|$)|.+$/g) || [text]).map((x) => x.trim()); }
+// Where each sentence starts, in seconds into the clip. First guess by length; then each guess moves to the nearest
+// pause the voice actually made, if one is close. Pauses come from the audio, so this lines up with what's heard.
+function sentenceStarts(sentences, dur, pauses) {
+  const total = sentences.reduce((a, x) => a + x.length, 0);
+  const starts = [0];
+  let acc = 0, used = -1;
+  for (let i = 1; i < sentences.length; i++) {
+    acc += sentences[i - 1].length;
+    const guess = (acc / total) * dur, window = Math.max(1.2, 0.45 * (sentences[i - 1].length / total) * dur);
+    let pick = -1;
+    pauses.forEach(([a, b], j) => { if (j > used && Math.abs((a + b) / 2 - guess) < window && (pick < 0 || Math.abs((a + b) / 2 - guess) < Math.abs((pauses[pick][0] + pauses[pick][1]) / 2 - guess))) pick = j; });
+    if (pick >= 0) { used = pick; starts.push(pauses[pick][1] - 0.05); } else starts.push(guess);
+  }
+  return starts;
+}
+
+const UNITS = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+const TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+const numberWords = (n) => (n < 20 ? UNITS[n] : TENS[Math.floor(n / 10)] + (n % 10 ? "-" + UNITS[n % 10] : ""));
+
 // ---- Scene timeline --------------------------------------------------------------------------------------------
 const LEAD = 0.6, TAIL = 0.9; // silence before and after each scene's voice
 let at = 0;
 const scenes = brief.scenes.map((s, i) => {
-  const voice = timing?.[s.id] ?? s.text.split(/\s+/).length / 2.45;
-  const sc = { ...s, i, start: at, voice, dur: LEAD + voice + TAIL };
+  const voice = timing?.[s.id]?.dur ?? s.text.split(/\s+/).length / 2.45;
+  const sentences = splitSentences(s.text);
+  const sc = { ...s, i, start: at, voice, dur: LEAD + voice + TAIL, sentences, sentStart: sentenceStarts(sentences, voice, timing?.[s.id]?.pauses || []) };
   at += sc.dur;
   return sc;
 });
@@ -201,13 +227,24 @@ function build(s) {
   chapters.querySelectorAll("div").forEach((d, i) => d.classList.toggle("now", i === s.i));
 }
 
-// Captions: the sentence being spoken, with sentence times shared out by length.
+// Captions: the sentence being spoken.
+function sentenceAt(s, lt) {
+  const v = lt - LEAD;
+  if (v < 0) return -1;
+  let k = 0;
+  s.sentStart.forEach((st, i) => { if (v >= st) k = i; });
+  return k;
+}
 function captionAt(s, lt) {
-  const parts = s.text.match(/.+?[.!?:]['"’”]?(?=\s|$)|.+$/g) || [s.text];
-  const total = parts.reduce((a, p) => a + p.length, 0);
-  let acc = LEAD;
-  for (const p of parts) { const d = (p.length / total) * s.voice; if (lt < acc + d) return p.trim(); acc += d; }
-  return lt < LEAD + s.voice + 0.3 ? parts.at(-1).trim() : "";
+  const k = sentenceAt(s, lt);
+  return k < 0 || lt > LEAD + s.voice + 0.4 ? "" : s.sentences[k];
+}
+// Which sentence a card belongs to: the first that names it, else spread through the scene.
+function cardSentence(s, f, i, n) {
+  const STOP = new Set(["site", "from", "boundary", "with", "under", "near", "part", "away", "cross", "crosses", "checked", "service"]);
+  const words = (`${f.shown ?? ""} ${f.label}`.toLowerCase().match(/[a-z]{4,}/g) || []).filter((w) => !STOP.has(w));
+  const hit = s.sentences.findIndex((x) => words.some((w) => x.toLowerCase().includes(w)));
+  return hit >= 0 ? hit : Math.min(s.sentences.length - 1, Math.floor((i * s.sentences.length) / n));
 }
 
 // ---- Labels with leader lines ----------------------------------------------------------------------------------
@@ -335,7 +372,8 @@ export async function render(t) {
   // Panel cards: one by one through the voice.
   const cards = [...$("#cards").children];
   cards.forEach((el, i) => {
-    const a = ramp(lt, LEAD + (s.voice * (0.05 + (0.8 * i) / Math.max(1, cards.length))), 0.5);
+    s.cardAt ??= s.facts.map((f, j) => s.sentStart[cardSentence(s, f, j, s.facts.length)] + 0.15 * j);
+    const a = ramp(lt, LEAD + s.cardAt[i], 0.5);
     el.style.opacity = a; el.style.transform = `translateX(${(1 - a) * 40}px)`;
   });
   $("#panel").style.transform = `translateX(${(1 - ramp(lt, 0, 0.6)) * (scenes[s.i - 1]?.plan.wide ? 700 : 0)}px)`;
@@ -344,9 +382,12 @@ export async function render(t) {
   const full = $("#full");
   full.style.opacity = s.plan.wide ? ramp(lt, 0.2, 0.7) : 0;
   full.querySelectorAll(".stat").forEach((el, i) => {
-    const a = ramp(lt, LEAD + i * (s.voice / 3.2), 0.6);
+    // Each number lands on the sentence that says it ("Twelve turned up ...").
+    const said = s.sentences.findIndex((x) => x.toLowerCase().includes(numberWords(+el.querySelector("b").dataset.n)));
+    const at = LEAD + (said >= 0 ? s.sentStart[said] : i * (s.voice / 3.2));
+    const a = ramp(lt, at, 0.6);
     el.style.opacity = a; el.style.transform = `translateY(${(1 - a) * 30}px)`;
-    const b = el.querySelector("b"); b.textContent = Math.round(+b.dataset.n * ramp(lt, LEAD + i * (s.voice / 3.2), 1.2));
+    const b = el.querySelector("b"); b.textContent = Math.round(+b.dataset.n * ramp(lt, at, 1.2));
   });
 
   // Captions and chapters.
@@ -358,7 +399,7 @@ export async function render(t) {
   await new Promise((r) => requestAnimationFrame(() => r()));
 }
 
-window.player = { render, TOTAL, scenes: scenes.map(({ id, title, start, dur, voice }) => ({ id, title, start, dur, voice })) };
+window.player = { render, TOTAL, LEAD, scenes: scenes.map(({ id, title, start, dur, voice, sentences, sentStart }) => ({ id, title, start, dur, voice, sentences, sentStart })) };
 window.playerReady = true;
 
 // Plain playback in a browser (no audio yet): ?play=1
