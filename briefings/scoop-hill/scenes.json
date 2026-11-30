@@ -183,8 +183,8 @@
     {
       "id": "06",
       "title": "People and heritage",
-      "text": "People have lived here a long time. There's a scheduled enclosure on the site and a standing stone at Poldean on its edge. The nearest homes are under a hundred metres away, so noise and shadow flicker need a proper study.",
-      "say": "People have lived here a long time. There's a scheduled enclosure on the site, and a standing stone at Poldean on its edge. The nearest homes are under a hundred metres away, so noise and shadow flicker need a proper study.",
+      "text": "People have lived here a long time. There's a scheduled enclosure on the site and a standing stone near Poldean, just off its edge. The nearest homes are under a hundred metres away, so noise and shadow flicker need a proper study.",
+      "say": "People have lived here a long time. There's a scheduled enclosure on the site, and a standing stone near Poldean, just off its edge. The nearest homes are under a hundred metres away, so noise and shadow flicker need a proper study.",
       "visual": {
         "kind": "map",
         "focus": "flags",
@@ -201,16 +201,16 @@
           "shown": "Enclosure near Laverhay Cottage, on site"
         },
         {
-          "label": "Standing stone",
+          "label": "Standing stone near Poldean",
           "from": "features[E79].distance_km",
           "value": 0.01,
-          "shown": "Poldean, 10 m"
+          "shown": "10 m from the boundary"
         },
         {
           "label": "Nearest homes",
           "from": "tobler_run.flags[F-09].nearest_km",
           "value": 0.086,
-          "shown": "86 m"
+          "shown": "86 m from the boundary"
         }
       ]
     },

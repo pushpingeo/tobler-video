@@ -61,6 +61,9 @@ function anchorOf(f) {
   return cs.reduce((best, c) => (d2(c, siteMid) < d2(best, siteMid) ? c : best), cs[0]);
 }
 
+// Scheduled monument names read "Laverhay Cottage, enclosure 480m NNE of"; say it the way a person would.
+const plainName = (n) => n.replace(/^(.+?), (.+?) \d+m [NSEW]+ of.*$/, (_, place, what) => `${what[0].toUpperCase()}${what.slice(1)} near ${place}`);
+
 // ---- What each scene shows --------------------------------------------------------------------------------------
 function plan(s) {
   const v = s.visual;
@@ -71,9 +74,9 @@ function plan(s) {
   // Label the nearest piece of evidence per flag (water: up to three named burns). Catalogue-style names
   // ("Ancient Woodland Inventory, Scotland (NatureScot)") give way to the flag's own short name.
   const seen = new Set();
-  const labels = flags.flatMap((f) => (f.evidence || []).filter((e) => e.fid && featById[e.fid])
+  const labels = flags.flatMap((f) => (f.evidence || []).filter((e) => e.fid && featById[e.fid]).sort((a, b) => a.distance_km - b.distance_km)
     .filter((e) => f.theme !== "water" || featById[e.fid].geometry.type.includes("Line")).slice(0, f.theme === "water" ? 3 : 1)
-    .map((e) => ({ fid: e.fid, name: /\(|Inventory|^Water body$|^Homes/.test(e.name) ? (f.label_short || f.what.split(" (")[0]) : e.name, sub: e.band,
+    .map((e) => ({ fid: e.fid, name: /\(|Inventory|^Water body$|^Homes/.test(e.name) ? (f.label_short || f.what.split(" (")[0]) : plainName(e.name), sub: e.band,
       c: (TOPIC[f.theme] || TOPIC["material-assets"])[1] })))
     .filter((l) => !seen.has(l.name) && seen.add(l.name));
   // Frame the site and the labelled points (the near edge of each area), not whole features: a river SAC can
@@ -83,7 +86,7 @@ function plan(s) {
   const theme = flags[0]?.theme;
   return { flags, fids: new Set(fids), feats, labels, box, theme,
     wide: ["title", "stats", "end"].includes(v.kind),
-    camera: v.map === "locator" ? { box: [-8.5, 50.2, 1.9, 59.2] } : v.kind === "stats" || v.kind === "end" ? { box: [siteBox[0] - 0.5, siteBox[1] - 0.3, siteBox[2] + 0.5, siteBox[3] + 0.3] } : { box } };
+    camera: v.map === "locator" ? { box: [-7.5, 53.6, 0.5, 58.6] } : v.kind === "stats" || v.kind === "end" ? { box: [siteBox[0] - 0.5, siteBox[1] - 0.3, siteBox[2] + 0.5, siteBox[3] + 0.3] } : { box } };
 }
 scenes.forEach((s) => (s.plan = plan(s)));
 
@@ -166,9 +169,8 @@ function fullFor(s) {
     <div class="stat flags"><b data-n="${h.flags}">0</b><span>flags</span><em>${h.direct} on the site · ${h.in_range} nearby</em></div>
     <div class="stat gaps"><b data-n="${h.not_checked}">0</b><span>not checked</span><em>said plainly, not hidden</em></div></div>`;
   if (s.visual.kind === "end") {
-    const sources = new Set(record.features.map((f) => f.properties.dataset).filter(Boolean)).size;
     return `<div class="end"><img src="tobler.svg" alt=""><h1>Desk screen, not a survey</h1>
-    <p>Not checked never means nothing there. Full report, map series and ${sources} datasets with their licences are linked from the run.</p>
+    <p>Not checked never means nothing there. The full report, the map series and every source with its licence are linked from the run.</p>
     <p class="small">Run ${run.id} · ${new Date(run.finished_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} · model ${run.model}<br>
     Script written by AI from the run record · Voice: ElevenLabs · Map data: Natural Earth, ONS (OGL v3), and the sources in the report</p></div>`;
   }
