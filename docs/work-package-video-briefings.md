@@ -21,7 +21,7 @@ Lily and Daniel videos on the demo's `renders` branch are the reference for look
 | `scripts/check-facts.mjs` | Every fact path resolves and matches; every number on a card and **every number spoken** matches a fact in its scene | `js/briefingcheck.js` + test. **Lesson 1**: a must-check is code |
 | `briefings/lexicon.json` | How the voice says what captions write differently (SSSI → "triple S I"), with per-engine fixes | `catalogue/lexicon.json`. Data, not code |
 | `scripts/timing.mjs` | Measures each clip's length and pauses (ffmpeg `silencedetect`) | `js/voicetiming.js` (Web Audio in the page, or the render job) |
-| `player/` (`player.js` ~480 lines, CSS, HTML) | Time-driven page: `render(t)` draws the frame at *t*. Map (MapLibre + OpenFreeMap), panel cards, captions, chapters, leader-line labels, locator inset, end card | `video.html` + `js/videopage.js`, beside `series.html` / `js/seriespage.js` |
+| `player/` (`player.js` ~420 lines, CSS, HTML) | Time-driven page: `render(t)` draws the frame at *t*. Map (MapLibre + OpenFreeMap), panel cards, captions, chapters, leader-line labels, locator inset, end card | `video.html` + `js/videopage.js`, beside `series.html` / `js/seriespage.js` |
 | `scripts/listen.py` | Whisper transcribes each clip; a wrong number stops the render; other word differences listed for a person | Render job only (Python) |
 | `scripts/tts_kokoro.py` | Kokoro-82M voices `say.json`, one clip per scene | Render job, or the browser (see decision 2) |
 | `scripts/film.mjs`, `.github/workflows/render.yml` | Films frames with Playwright, one MP4 per scene, joins, lays the voice on top | A render Action or worker (phase 3) |
