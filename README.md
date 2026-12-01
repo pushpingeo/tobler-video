@@ -36,6 +36,16 @@ node scripts/stills.mjs scoop-hill 02@0.8 04@0.85               # full-size fram
 The workspace that builds this can't reach the basemap, so stills there show data only. The `stills` workflow
 draws them with the OpenFreeMap basemap.
 
+## Checks
+
+- `scripts/check-facts.mjs`: every figure on a card and every number the voice says must match the run record.
+  "About" allows 5%; "under", "over" and "nearly" must be true; otherwise the spoken number is the record's,
+  rounded the way the card shows it.
+- `scripts/listen.py` (in the render workflow): transcribes each clip with Whisper before filming. A wrong number
+  stops the render; other word differences, such as a misread acronym, go in `listen-<voice>.md` for a person.
+- `briefings/lexicon.json`: how the voice says things the captions write differently (SSSI → "triple S I"), with
+  per-engine fixes under `_engines`.
+
 ## Voice (for now)
 
 ElevenLabs free tier, by hand: paste each block of `script.txt` into Text to Speech, same voice and settings, and

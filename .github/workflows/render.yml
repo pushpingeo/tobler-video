@@ -17,7 +17,6 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-python@v5
-        if: startsWith(inputs.voice, 'kokoro-')
         with: { python-version: "3.12" }
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
       - run: npm ci && npx playwright install --with-deps chromium
@@ -28,13 +27,19 @@ jobs:
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q "kokoro>=0.9" soundfile
           v="${{ inputs.voice }}"; python scripts/tts_kokoro.py ${{ inputs.brief }} "${v#kokoro-}"
+      # Listen before filming: transcribe each clip and stop if any number differs from the script.
+      - name: listen
+        run: |
+          pip install -q faster-whisper text2num
+          python scripts/listen.py ${{ inputs.brief }} ${{ inputs.voice }} || { cat briefings/${{ inputs.brief }}/listen-${{ inputs.voice }}.md; exit 1; }
+          cat briefings/${{ inputs.brief }}/listen-${{ inputs.voice }}.md
       - run: node scripts/timing.mjs ${{ inputs.brief }} ${{ inputs.voice }}
       - run: TILES=1 node scripts/film.mjs ${{ inputs.brief }} ${{ inputs.voice }}
       - name: commit to renders branch
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           b=${{ inputs.brief }}; v=${{ inputs.voice }}
-          cp out/$b-$v.mp4 /tmp/video.mp4; cp -r briefings/$b/audio/$v /tmp/clips; cp briefings/$b/timing-$v.json /tmp/
+          cp out/$b-$v.mp4 /tmp/video.mp4; cp -r briefings/$b/audio/$v /tmp/clips; cp briefings/$b/timing-$v.json briefings/$b/listen-$v.md /tmp/
           git fetch --depth 1 origin renders && git checkout -f -B renders FETCH_HEAD
-          mkdir -p videos audio/$b && cp /tmp/video.mp4 videos/$b-$v.mp4 && rm -rf audio/$b/$v && cp -r /tmp/clips audio/$b/$v && cp /tmp/timing-$v.json audio/$b/
+          mkdir -p videos audio/$b && cp /tmp/video.mp4 videos/$b-$v.mp4 && rm -rf audio/$b/$v && cp -r /tmp/clips audio/$b/$v && cp /tmp/timing-$v.json /tmp/listen-$v.md audio/$b/
           git add videos audio && git commit -qm "video: $b $v from ${GITHUB_SHA::7}" && for i in 1 2 3; do git pull -q --rebase origin renders && git push -q origin renders && break; sleep 5; done

@@ -9,5 +9,15 @@
   "Talla–Hart Fell": "Talla Hart Fell",
   "'not checked'": "not checked",
   "'nothing there'": "nothing there",
-  "asktobler.com": "ask Tobler dot com"
+  "asktobler.com": "ask Tobler dot com",
+  "_engines": {
+    "_note": "Per-engine fixes, applied to the spoken text after the lexicon above. Kokoro reads single capital letters unreliably, so spell them as sounds.",
+    "kokoro": {
+      "triple S Is": "triple ess eyes",
+      "triple S I": "triple ess eye",
+      "S A C": "ess ay see",
+      "S P A": "ess pee ay",
+      "A I": "ay eye"
+    }
+  }
 }

@@ -16,15 +16,20 @@ import soundfile as sf
 from kokoro import KPipeline
 
 brief, voice = sys.argv[1], sys.argv[2]
-speed = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0
+speed = float(sys.argv[3]) if len(sys.argv) > 3 else 1.05  # a touch quicker keeps a briefing under three minutes
 say = json.loads(Path(f"briefings/{brief}/say.json").read_text())
+# Kokoro's own pronunciation fixes from the lexicon (longest first, whole words).
+import re
+fixes = json.loads(Path("briefings/lexicon.json").read_text()).get("_engines", {}).get("kokoro", {})
+for k in sorted((k for k in fixes if not k.startswith("_")), key=len, reverse=True):
+    say = {sid: re.sub(rf"(?<![\w']){re.escape(k)}(?![\w'])", fixes[k], t) for sid, t in say.items()}
 out = Path(f"briefings/{brief}/audio/kokoro-{voice}")
 out.mkdir(parents=True, exist_ok=True)
 
 # lang_code "b" is British English; voice names starting bm_/bf_ are British male/female.
 pipe = KPipeline(lang_code="b")
 RATE = 24000
-gap = np.zeros(int(0.32 * RATE), dtype=np.float32)  # a short breath between sentences
+gap = np.zeros(int(0.26 * RATE), dtype=np.float32)  # a short breath between sentences
 
 for sid, text in say.items():
     parts = []

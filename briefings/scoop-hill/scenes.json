@@ -28,7 +28,7 @@
     {
       "id": "02",
       "title": "The site",
-      "text": "Scoop Hill is just under fifty-seven square kilometres of upland, rising from about eighty metres to over five hundred. The nearest town is Dumfries, twenty-six kilometres away, and the coast is about thirty kilometres off.",
+      "text": "Scoop Hill is just under fifty-seven square kilometres of upland, rising from about eighty metres to over five hundred. The nearest town is Dumfries, twenty-six kilometres away, and the coast is thirty-two and a half kilometres away.",
       "visual": {
         "kind": "map",
         "focus": "site",
@@ -105,7 +105,7 @@
     {
       "id": "04",
       "title": "Nature",
-      "text": "Start with nature. The Dryfe Water SSSI touches the boundary, and there's ancient woodland on the site, which Scottish policy treats as irreplaceable. The River Tweed Special Area of Conservation is a kilometre and a half away. Castle Loch, protected for wintering birds, is twelve kilometres off. That's a long way, but geese don't read maps.",
+      "text": "Start with nature. The Dryfe Water SSSI touches the boundary, and there's ancient woodland on the site, which Scottish policy treats as irreplaceable. The River Tweed Special Area of Conservation is one point six kilometres away. Castle Loch, protected for wintering birds, is nearly thirteen kilometres off. That's a long way, but geese don't read maps.",
       "visual": {
         "kind": "map",
         "focus": "flags",
