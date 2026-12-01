@@ -307,7 +307,13 @@ function drawLabels(s, k) {
     const boxes = [], leaders = [];
     const anchors = s.plan.labels.map((l) => map.project(anchorOf(featById[l.fid])));
     s.plan.labels.forEach((l, i) => {
-      const a = ramp(k, 0.1 + i * 0.12, 0.25);
+      // A label comes in with the sentence that names it (by any of its longer words), else in turn.
+      l.at ??= (() => {
+        const words = (l.name.toLowerCase().match(/[a-z]{5,}/g) || []).filter((w) => !["nearest", "pipeline", "transmission"].includes(w));
+        const hit = s.sentences.findIndex((x) => words.some((w) => x.toLowerCase().includes(w)));
+        return LEAD + (hit >= 0 ? s.sentStart[hit] : 0.8 + i * 0.6) + 0.1 * i;
+      })();
+      const a = ramp(k, l.at, 0.4);
       if (!a) return;
       const p = map.project(anchorOf(featById[l.fid]));
       if (!placements.has(l.fid)) placements.set(l.fid, place(l, p, boxes, siteBoxPx, pt, anchors.filter((_, j) => j !== i), leaders));
@@ -395,7 +401,7 @@ export async function render(t) {
   chapters.querySelectorAll("div").forEach((d, i) => d.style.setProperty("--p", `${i < s.i ? 100 : i > s.i ? 0 : 100 * k}%`));
 
   await new Promise((r) => (map.loaded() && !map.isMoving() ? requestAnimationFrame(() => r()) : map.once("idle", r)));
-  drawLabels(s, clamp((lt - 0.8) / Math.max(1, s.voice)));
+  drawLabels(s, lt);
   await new Promise((r) => requestAnimationFrame(() => r()));
 }
 

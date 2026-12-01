@@ -55,5 +55,7 @@ writeFileSync(process.argv[2].replace("scenes.json", "script.txt"),
   `${brief.briefing}: ${brief.scenes.length} scenes, ${words} words, ${chars} characters (about ${Math.round(words / 2.5)} s at 150 words a minute)\n` +
   `Generate one MP3 per scene with the same voice and settings, named 01.mp3, 02.mp3 ...\n\n` +
   brief.scenes.map((s) => `--- ${s.id}.mp3  (${s.title}) ---\n${s.say}\n`).join("\n"));
+// The same text as JSON, for engines driven by a script rather than by hand (scripts/tts_kokoro.py).
+writeFileSync(process.argv[2].replace("scenes.json", "say.json"), JSON.stringify(Object.fromEntries(brief.scenes.map((s) => [s.id, s.say])), null, 1) + "\n");
 console.log(`${words} words, ${chars} characters`);
 process.exit(bad ? 1 : 0);

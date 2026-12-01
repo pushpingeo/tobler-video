@@ -1,10 +1,12 @@
 name: render
 # Films a briefing into an MP4 with the OpenFreeMap basemap and commits it to the `renders` branch (never main).
+# voice: a folder under briefings/<brief>/audio with 01.mp3 ..., or kokoro-<name> (e.g. kokoro-bm_george) to have
+# Kokoro voice the script here first; those clips are committed to `renders` with the video.
 on:
   workflow_dispatch:
     inputs:
       brief: { description: "briefing", default: "scoop-hill" }
-      voice: { description: "voice folder under briefings/<brief>/audio", default: "hartley" }
+      voice: { description: "voice folder, or kokoro-<voice>", default: "hartley" }
 permissions: { contents: write }
 jobs:
   render:
@@ -14,14 +16,22 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
       - run: npm ci && npx playwright install --with-deps chromium
       - run: node scripts/check-facts.mjs briefings/${{ inputs.brief }}/scenes.json
+      - name: voice with Kokoro
+        if: startsWith(inputs.voice, 'kokoro-')
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "kokoro>=0.9" soundfile
+          v="${{ inputs.voice }}"; python scripts/tts_kokoro.py ${{ inputs.brief }} "${v#kokoro-}"
+      - run: node scripts/timing.mjs ${{ inputs.brief }} ${{ inputs.voice }}
       - run: TILES=1 node scripts/film.mjs ${{ inputs.brief }} ${{ inputs.voice }}
       - name: commit to renders branch
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          cp out/${{ inputs.brief }}-${{ inputs.voice }}.mp4 /tmp/video.mp4
+          b=${{ inputs.brief }}; v=${{ inputs.voice }}
+          cp out/$b-$v.mp4 /tmp/video.mp4; cp -r briefings/$b/audio/$v /tmp/clips; cp briefings/$b/timing-$v.json /tmp/
           git fetch --depth 1 origin renders && git checkout -B renders FETCH_HEAD
-          mkdir -p videos && cp /tmp/video.mp4 videos/${{ inputs.brief }}-${{ inputs.voice }}.mp4
-          git add videos && git commit -qm "video: ${{ inputs.brief }} ${{ inputs.voice }} from ${GITHUB_SHA::7}" && git push origin renders
+          mkdir -p videos audio/$b && cp /tmp/video.mp4 videos/$b-$v.mp4 && rm -rf audio/$b/$v && cp -r /tmp/clips audio/$b/$v && cp /tmp/timing-$v.json audio/$b/
+          git add videos audio && git commit -qm "video: $b $v from ${GITHUB_SHA::7}" && for i in 1 2 3; do git pull -q --rebase origin renders && git push -q origin renders && break; sleep 5; done
