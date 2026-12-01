@@ -11,9 +11,11 @@ Writes briefings/<brief>/listen-<voice>.md and exits 1 if a number is wrong.
 import difflib
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
 from faster_whisper import WhisperModel
 from text_to_num import alpha2digit
 
@@ -38,13 +40,19 @@ def norm(t):
     return t.split()
 
 
+def pcm16k(path):
+    """Decode with ffmpeg to 16 kHz mono float, so no audio library version can get in the way."""
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-f", "f32le", "-ac", "1", "-ar", "16000", "-"], check=True, capture_output=True).stdout
+    return np.frombuffer(raw, dtype=np.float32)
+
+
 def numbers(words):
     return [w for w in words if re.fullmatch(r"\d+(\.\d+)?", w)]
 
 
 report, failed = [f"# Listening check: {brief}, {voice}\n"], False
 for sid, text in say.items():
-    segs, _ = model.transcribe(f"briefings/{brief}/audio/{voice}/{sid}.mp3", language="en", beam_size=5)
+    segs, _ = model.transcribe(pcm16k(f"briefings/{brief}/audio/{voice}/{sid}.mp3"), language="en", beam_size=5)
     heard = " ".join(s.text.strip() for s in segs)
     exp, got = norm(text), norm(heard)
     ne, ng = numbers(exp), numbers(got)
