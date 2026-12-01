@@ -35,6 +35,7 @@ def norm(t):
     t = alpha2digit(t, "en")  # "twenty-six" -> "26", so both sides compare as digits
     t = re.sub(r"\b(\d+) and a half\b", lambda m: f"{m.group(1)}.5", t)
     t = re.sub(r"(?<=\d),(?=\d{3})", "", t)
+    t = re.sub(r"\b(kilo)?meters?\b", lambda m: m.group(0).replace("meter", "metre"), t)  # US spellings from Whisper
     t = re.sub(r"[^a-z0-9.' ]", " ", t)
     t = re.sub(r"\.(?!\d)", " ", t)
     return t.split()
@@ -55,6 +56,13 @@ for sid, text in say.items():
     segs, _ = model.transcribe(pcm16k(f"briefings/{brief}/audio/{voice}/{sid}.mp3"), language="en", beam_size=5)
     heard = " ".join(s.text.strip() for s in segs)
     exp, got = norm(text), norm(heard)
+    # Homophones: where the script has a number, "for"/"to"/"won" in the same spot is that number heard.
+    HOMO = {"4": {"for", "fore"}, "2": {"to", "too"}, "1": {"won"}, "8": {"ate"}}
+    for op, a1, a2, b1, b2 in difflib.SequenceMatcher(a=exp, b=got, autojunk=False).get_opcodes():
+        if op == "replace" and a2 - a1 == b2 - b1:
+            for k in range(a2 - a1):
+                if got[b1 + k] in HOMO.get(exp[a1 + k], ()):
+                    got[b1 + k] = exp[a1 + k]
     ne, ng = numbers(exp), numbers(got)
     ok_nums = ne == ng
     failed |= not ok_nums
