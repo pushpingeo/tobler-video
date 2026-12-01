@@ -35,6 +35,6 @@ jobs:
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           b=${{ inputs.brief }}; v=${{ inputs.voice }}
           cp out/$b-$v.mp4 /tmp/video.mp4; cp -r briefings/$b/audio/$v /tmp/clips; cp briefings/$b/timing-$v.json /tmp/
-          git fetch --depth 1 origin renders && git checkout -B renders FETCH_HEAD
+          git fetch --depth 1 origin renders && git checkout -f -B renders FETCH_HEAD
           mkdir -p videos audio/$b && cp /tmp/video.mp4 videos/$b-$v.mp4 && rm -rf audio/$b/$v && cp -r /tmp/clips audio/$b/$v && cp /tmp/timing-$v.json audio/$b/
           git add videos audio && git commit -qm "video: $b $v from ${GITHUB_SHA::7}" && for i in 1 2 3; do git pull -q --rebase origin renders && git push -q origin renders && break; sleep 5; done
