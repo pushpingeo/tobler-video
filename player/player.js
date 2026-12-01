@@ -28,6 +28,8 @@ const brief = await get(`../briefings/${BRIEF}/scenes.json`);
 const record = await get(`../${brief.run}`);
 const ref = await get("data/reference.json");
 const VOICE = P.get("voice");
+// Credit a voice only where its licence asks for it (ElevenLabs free plan). Kokoro is Apache-2.0: none needed.
+const VOICE_CREDIT = VOICE && !VOICE.startsWith("kokoro-") ? " · Voice: ElevenLabs" : "";
 const timing = VOICE ? (await get(`../briefings/${BRIEF}/timing-${VOICE}.json`)).scenes : null;
 const run = record.tobler_run;
 const flagById = Object.fromEntries(run.flags.map((f) => [f.id, f]));
@@ -59,11 +61,14 @@ const numberWords = (n) => (n < 20 ? UNITS[n] : TENS[Math.floor(n / 10)] + (n % 
 
 // ---- Scene timeline --------------------------------------------------------------------------------------------
 const LEAD = 0.6, TAIL = 0.9; // silence before and after each scene's voice
+// The opening sting plays before the first line and the closing one over the end card, so those scenes get room.
+const OPEN_LEAD = 2.2, CLOSE_TAIL = 4.5;
 let at = 0;
 const scenes = brief.scenes.map((s, i) => {
   const voice = timing?.[s.id]?.dur ?? s.text.split(/\s+/).length / 2.45;
   const sentences = splitSentences(s.text);
-  const sc = { ...s, i, start: at, voice, dur: LEAD + voice + TAIL, sentences, sentStart: sentenceStarts(sentences, voice, timing?.[s.id]?.pauses || []) };
+  const lead = i === 0 ? OPEN_LEAD : LEAD, tail = i === brief.scenes.length - 1 ? CLOSE_TAIL : TAIL;
+  const sc = { ...s, i, start: at, voice, lead, tail, dur: lead + voice + tail, sentences, sentStart: sentenceStarts(sentences, voice, timing?.[s.id]?.pauses || []) };
   at += sc.dur;
   return sc;
 });
@@ -204,7 +209,7 @@ function fullFor(s) {
     <p>“Not checked” never means “nothing there”. The full report, the map series and every source with its licence are at <b>asktobler.com</b>.</p></div>
     <figure class="qr"><img src="qr-asktobler.svg" alt="QR code for asktobler.com"><figcaption>asktobler.com</figcaption></figure></div>
     <p class="small">Run ${run.id} · ${new Date(run.finished_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} · model ${run.model}<br>
-    Script written by AI from the run record · Voice: ElevenLabs · Map data: Natural Earth, ONS (OGL v3), and the sources in the report</p></div>`;
+    Script written by AI from the run record${VOICE_CREDIT} · Map data: Natural Earth, ONS (OGL v3), and the sources in the report</p></div>`;
   }
   return "";
 }
@@ -229,7 +234,7 @@ function build(s) {
 
 // Captions: the sentence being spoken.
 function sentenceAt(s, lt) {
-  const v = lt - LEAD;
+  const v = lt - s.lead;
   if (v < 0) return -1;
   let k = 0;
   s.sentStart.forEach((st, i) => { if (v >= st) k = i; });
@@ -237,7 +242,7 @@ function sentenceAt(s, lt) {
 }
 function captionAt(s, lt) {
   const k = sentenceAt(s, lt);
-  return k < 0 || lt > LEAD + s.voice + 0.4 ? "" : s.sentences[k];
+  return k < 0 || lt > s.lead + s.voice + 0.4 ? "" : s.sentences[k];
 }
 // Which sentence a card belongs to: the first that names it, else spread through the scene.
 function cardSentence(s, f, i, n) {
@@ -312,7 +317,7 @@ function drawLabels(s, k) {
       l.at ??= (() => {
         const words = (l.name.toLowerCase().match(/[a-z]{5,}/g) || []).filter((w) => !["nearest", "pipeline", "transmission"].includes(w));
         const hit = s.sentences.findIndex((x) => words.some((w) => new RegExp(`\\b${w}\\b`).test(x.toLowerCase())));
-        return LEAD + (hit >= 0 ? s.sentStart[hit] : 0.8 + i * 0.6) + 0.1 * i;
+        return s.lead + (hit >= 0 ? s.sentStart[hit] : 0.8 + i * 0.6) + 0.1 * i;
       })();
       const a = ramp(k, l.at, 0.4);
       if (!a) return;
@@ -382,7 +387,7 @@ export async function render(t) {
     // Cards keep the panel's order: one never arrives before the card above it.
     s.cardAt ??= s.facts.map((f, j) => s.sentStart[cardSentence(s, f, j, s.facts.length)] + 0.15 * j)
       .reduce((acc, t) => [...acc, Math.max(t, (acc.at(-1) ?? -1) + 0.4)], []);
-    const a = ramp(lt, LEAD + s.cardAt[i], 0.5);
+    const a = ramp(lt, s.lead + s.cardAt[i], 0.5);
     el.style.opacity = a; el.style.transform = `translateX(${(1 - a) * 40}px)`;
   });
   $("#panel").style.transform = `translateX(${(1 - ramp(lt, 0, 0.6)) * (scenes[s.i - 1]?.plan.wide ? 700 : 0)}px)`;
@@ -393,7 +398,7 @@ export async function render(t) {
   full.querySelectorAll(".stat").forEach((el, i) => {
     // Each number lands on the sentence that says it ("Twelve turned up ...").
     const said = s.sentences.findIndex((x) => x.toLowerCase().includes(numberWords(+el.querySelector("b").dataset.n)));
-    const at = LEAD + (said >= 0 ? s.sentStart[said] : i * (s.voice / 3.2));
+    const at = s.lead + (said >= 0 ? s.sentStart[said] : i * (s.voice / 3.2));
     const a = ramp(lt, at, 0.6);
     el.style.opacity = a; el.style.transform = `translateY(${(1 - a) * 30}px)`;
     const b = el.querySelector("b"); b.textContent = Math.round(+b.dataset.n * ramp(lt, at, 1.2));
@@ -408,7 +413,7 @@ export async function render(t) {
   await new Promise((r) => requestAnimationFrame(() => r()));
 }
 
-window.player = { render, TOTAL, LEAD, scenes: scenes.map(({ id, title, start, dur, voice, sentences, sentStart }) => ({ id, title, start, dur, voice, sentences, sentStart })) };
+window.player = { render, TOTAL, scenes: scenes.map(({ id, title, start, dur, voice, lead, sentences, sentStart }) => ({ id, title, start, dur, voice, lead, sentences, sentStart })) };
 window.playerReady = true;
 
 // Plain playback in a browser (no audio yet): ?play=1

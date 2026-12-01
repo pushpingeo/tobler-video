@@ -7,7 +7,7 @@
     {
       "id": "01",
       "title": "Intro",
-      "text": "Hello. This is a short briefing on a desk screen Tobler ran for Scoop Hill, a possible onshore wind farm in the south of Scotland. Everything here comes from public data.",
+      "text": "This is a short briefing on a desk screen Tobler ran for Scoop Hill, a possible onshore wind farm in the south of Scotland. Everything here comes from public data.",
       "visual": {
         "kind": "title",
         "map": "locator"

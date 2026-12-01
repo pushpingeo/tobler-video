@@ -13,7 +13,7 @@ const dir = join(ROOT, "out/film", `${brief}-${voice}`);
 await mkdir(dir, { recursive: true });
 
 const { browser, page } = await openPlayer({ brief, query: `&voice=${voice}${process.env.TILES ? "&tiles=1" : ""}` });
-const { scenes, LEAD } = await page.evaluate(() => ({ scenes: window.player.scenes, LEAD: window.player.LEAD }));
+const { scenes, TOTAL } = await page.evaluate(() => ({ scenes: window.player.scenes, TOTAL: window.player.TOTAL }));
 
 // Same size, rate and encoder for every scene so they join without re-encoding.
 const ENC = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-r", String(FPS)];
@@ -41,10 +41,16 @@ if (process.env.ONLY) process.exit(0);
 // Join the scenes, then add the voice: each clip delayed to its scene start plus the lead-in.
 await writeFile(join(dir, "list.txt"), scenes.map((s) => `file '${s.id}.mp4'`).join("\n"));
 execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", join(dir, "list.txt"), "-c", "copy", join(dir, "video.mp4")]);
+// Voice clips, each at its scene start plus lead-in, then the two stings: the opening at 0, the closing as the last
+// line ends. The stings are levelled with the voice by loudnorm, set a little under it.
 const clips = scenes.map((s) => join(ROOT, `briefings/${brief}/audio/${voice}/${s.id}.mp3`));
-const delays = scenes.map((s, i) => `[${i + 1}:a]adelay=${Math.round((s.start + LEAD) * 1000)}:all=1[a${i}]`).join(";");
-const mix = `${delays};${scenes.map((_, i) => `[a${i}]`).join("")}amix=inputs=${scenes.length}:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11,apad[aout]`;
+const last = scenes.at(-1);
+const stings = [[join(ROOT, "audio/sting-open.wav"), 0], [join(ROOT, "audio/sting-close.wav"), last.start + last.lead + last.voice + 0.5]];
+const inputs = [...clips, ...stings.map(([f]) => f)];
+const delays = [...scenes.map((s) => s.start + s.lead), ...stings.map(([, t]) => t)]
+  .map((t, i) => `[${i + 1}:a]aresample=48000,aformat=channel_layouts=mono${i >= clips.length ? ",volume=0.55" : ""},adelay=${Math.round(t * 1000)}:all=1[a${i}]`).join(";");
+const mix = `${delays};${inputs.map((_, i) => `[a${i}]`).join("")}amix=inputs=${inputs.length}:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11,apad[aout]`;
 const out = join(ROOT, `out/${brief}-${voice}.mp4`);
-execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", join(dir, "video.mp4"), ...clips.flatMap((c) => ["-i", c]),
+execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", join(dir, "video.mp4"), ...inputs.flatMap((c) => ["-i", c]),
   "-filter_complex", mix, "-map", "0:v", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-shortest", "-movflags", "+faststart", out]);
 console.log("wrote", out);

@@ -1,8 +1,8 @@
-scoop-hill: 9 scenes, 378 words, 2186 characters (about 151 s at 150 words a minute)
+scoop-hill: 9 scenes, 377 words, 2179 characters (about 151 s at 150 words a minute)
 Generate one MP3 per scene with the same voice and settings, named 01.mp3, 02.mp3 ...
 
 --- 01.mp3  (Intro) ---
-Hello. This is a short briefing on a desk screen Tobler ran for Scoop Hill, a possible onshore wind farm in the south of Scotland. Everything here comes from public data.
+This is a short briefing on a desk screen Tobler ran for Scoop Hill, a possible onshore wind farm in the south of Scotland. Everything here comes from public data.
 
 --- 02.mp3  (The site) ---
 Scoop Hill is just under fifty-seven square kilometres of upland, rising from about eighty metres to over five hundred. The nearest town is Dumfries, twenty-six kilometres away, and the coast is thirty-two and a half kilometres away.
