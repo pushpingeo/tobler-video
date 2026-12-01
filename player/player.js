@@ -243,7 +243,8 @@ function captionAt(s, lt) {
 function cardSentence(s, f, i, n) {
   const STOP = new Set(["site", "from", "boundary", "with", "under", "near", "part", "away", "cross", "crosses", "checked", "service"]);
   const words = (`${f.shown ?? ""} ${f.label}`.toLowerCase().match(/[a-z]{4,}/g) || []).filter((w) => !STOP.has(w));
-  const hit = s.sentences.findIndex((x) => words.some((w) => x.toLowerCase().includes(w)));
+  // Whole words only: "land" must not match "upland".
+  const hit = s.sentences.findIndex((x) => words.some((w) => new RegExp(`\\b${w}\\b`).test(x.toLowerCase())));
   return hit >= 0 ? hit : Math.min(s.sentences.length - 1, Math.floor((i * s.sentences.length) / n));
 }
 
@@ -310,7 +311,7 @@ function drawLabels(s, k) {
       // A label comes in with the sentence that names it (by any of its longer words), else in turn.
       l.at ??= (() => {
         const words = (l.name.toLowerCase().match(/[a-z]{5,}/g) || []).filter((w) => !["nearest", "pipeline", "transmission"].includes(w));
-        const hit = s.sentences.findIndex((x) => words.some((w) => x.toLowerCase().includes(w)));
+        const hit = s.sentences.findIndex((x) => words.some((w) => new RegExp(`\\b${w}\\b`).test(x.toLowerCase())));
         return LEAD + (hit >= 0 ? s.sentStart[hit] : 0.8 + i * 0.6) + 0.1 * i;
       })();
       const a = ramp(k, l.at, 0.4);
@@ -378,7 +379,9 @@ export async function render(t) {
   // Panel cards: one by one through the voice.
   const cards = [...$("#cards").children];
   cards.forEach((el, i) => {
-    s.cardAt ??= s.facts.map((f, j) => s.sentStart[cardSentence(s, f, j, s.facts.length)] + 0.15 * j);
+    // Cards keep the panel's order: one never arrives before the card above it.
+    s.cardAt ??= s.facts.map((f, j) => s.sentStart[cardSentence(s, f, j, s.facts.length)] + 0.15 * j)
+      .reduce((acc, t) => [...acc, Math.max(t, (acc.at(-1) ?? -1) + 0.4)], []);
     const a = ramp(lt, LEAD + s.cardAt[i], 0.5);
     el.style.opacity = a; el.style.transform = `translateX(${(1 - a) * 40}px)`;
   });
