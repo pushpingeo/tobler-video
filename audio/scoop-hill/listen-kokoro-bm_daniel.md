@@ -4,7 +4,7 @@
 
 - script: `tobler` · heard: `toddler`
 
-> Hello. This is a short briefing on a desk screen toddler ran for Scoop Hill, a possible onshore wind farm in the south of Scotland. Everything here comes from public data.
+> This is a short briefing on a desk screen toddler ran for Scoop Hill, a possible onshore wind farm in the south of Scotland. Everything here comes from public data.
 
 ## 02  words 100% · numbers ok
 
@@ -16,19 +16,21 @@
 
 > Tobler looked at 41 kinds of constraint, from protected habitats to pipelines. 12 turned up something that needs a closer look. 8 on the site itself, 4 nearby. 7 couldn't be looked at. More on those at the end.
 
-## 04  words 96% · numbers ok
+## 04  words 93% · numbers ok
 
 - script: `dryfe` · heard: `dry`
+- script: `kilometres` · heard: `km`
 - script: `loch` · heard: `lock`
+- script: `kilometres` · heard: `km`
 
-> Start with nature. The dry-water triple SI touches the boundary, and there's ancient woodland on the site, which Scottish policy treats as irreplaceable. The River Tweed special area of conservation is 1.6 kilometers away. Castle lock protected for wintering birds is nearly 13 kilometers off. That's a long way, but geese don't read maps.
+> Start with nature. The dry-water triple SI touches the boundary, and there's ancient woodland on the site, which Scottish policy treats as irreplaceable. The River Tweed special area of conservation is 1.6 km away. Castle lock protected for wintering birds is nearly 13 km off. That's a long way, but geese don't read maps.
 
 ## 05  words 95% · numbers ok
 
 - script: `dryfe` · heard: `drife`
 - script: `murthar` · heard: `mirthar`
 
-> Water runs right through it. Drife water, piper sike and the mirthar burn all cross the site, and part of it is in a river flood zone. That means crossings, buffers and a flood risk assessment before any layout.
+> Water runs right through it. Drife water, piper sike and the mirthar burn all cross the site and part of it is in a river flood zone. That means crossings, buffers and a flood risk assessment before any layout.
 
 ## 06  words 96% · numbers ok
 
