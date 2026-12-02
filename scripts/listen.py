@@ -25,6 +25,7 @@ model = WhisperModel("small.en", device="cpu", compute_type="int8")
 
 
 def norm(t):
+    t = re.sub(r"\[([^\]]+)\]\(/[^)]*/\)", r"\1", t)  # Kokoro phoneme syntax: compare the word, not the phonemes
     t = t.lower().replace("’", "'")
     t = re.sub(r"\bess\b", "s", t)
     t = re.sub(r"\beye\b", "i", t)

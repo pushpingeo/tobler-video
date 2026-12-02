@@ -124,10 +124,11 @@ before filming. Store where Rob decides; email the link. Email service: ask Rob.
 
 ## Known issues from the demo
 
-- **Pronunciation in Kokoro**: "AI" (spelled "ay eye") sounds wrong, Rob confirmed by ear; "Castle Loch" comes out
-  like "lock"; Dryfe, Murthar and Poldean slightly off. `scripts/say_test.py` reads alternative spellings side by
-  side (including Kokoro's own phoneme syntax, `[AI](/ˌAˈI/)`) so the fix is chosen by ear and goes in the lexicon.
-  SSSI as "triple ess eye" is right.
+- **Pronunciation in Kokoro, settled by ear (Rob, 2 Dec, both voices):** "AI" spelled "ay eye" was wrong; Kokoro's
+  phoneme syntax `[AI](/ˌAˈI/)` is right (so were "A.I." and "artificial intelligence", but the full stops in "A.I."
+  would break a sentence). Castle Loch, Dryfe, Murthar and Poldean are fine as written; the listening check's
+  "lock" was Whisper, not the voice. SSSI as "triple ess eye" is right. New words go through `scripts/say_test.py`
+  before they go in the lexicon.
 - **Stings** are a first attempt; Rob liked them in the Lily and Daniel videos. Their level against the voice may want
   a few dB less.
 - **Pauses, not words, set the timing.** Good to a sentence. Word timestamps (ElevenLabs API, or forced alignment)

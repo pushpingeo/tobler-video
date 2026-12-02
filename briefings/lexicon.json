@@ -11,13 +11,13 @@
   "'nothing there'": "nothing there",
   "asktobler.com": "ask Tobler dot com",
   "_engines": {
-    "_note": "Per-engine fixes, applied to the spoken text after the lexicon above. Kokoro reads single capital letters unreliably, so spell them as sounds.",
+    "_note": "Per-engine fixes, applied to the spoken text after the lexicon above. Kokoro reads single capital letters unreliably, so spell them as sounds, or give phonemes in Kokoro's own syntax, [word](/phonemes/). Choose by ear with scripts/say_test.py. Rob, 2 Dec: AI as phonemes (A.I. and 'artificial intelligence' also worked); Loch, Dryfe, Murthar, Poldean fine as written.",
     "kokoro": {
       "triple S Is": "triple ess eyes",
       "triple S I": "triple ess eye",
       "S A C": "ess ay see",
       "S P A": "ess pee ay",
-      "A I": "ay eye"
+      "A I": "[AI](/ˌAˈI/)"
     }
   }
 }
