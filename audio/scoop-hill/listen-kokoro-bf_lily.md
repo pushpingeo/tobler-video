@@ -4,12 +4,12 @@
 
 - script: `tobler` · heard: `toddler`
 
-> Hello? This is a short briefing on a desk screen toddler ran for Scoop Hill, a possible onshore wind farm in the south of Scotland. Everything here comes from public data.
+> This is a short briefing on a desk screen toddler ran for Scoop Hill, a possible onshore wind farm in the south of Scotland. Everything here comes from public data.
 
 ## 02  words 100% · numbers ok
 
 
-> Scoop Hill is just under 57 square kilometers of upland, rising from about 80 meters to over 500. The nearest town is Dumfries, 26 kilometers away, and the coast is 32 and a half kilometers away.
+> Scoop Hill is just under 57 square kilometres of Upland, rising from about 80 metres to over 500. The nearest town is Dumfries, 26 kilometres away, and the coast is 32 and a half kilometres away.
 
 ## 03  words 100% · numbers ok
 
@@ -21,7 +21,7 @@
 - script: `dryfe` · heard: `dry f`
 - script: `loch` · heard: `lock`
 
-> Start with nature. The dry-f water triple SI touches the boundary, and there's ancient woodland on the site which Scottish policy treats as irreplaceable. The River Tweed special area of conservation is 1.6 kilometers away. Castle lock protected for wintering birds is nearly 13 kilometers off. That's a long way, but geese don't read maps.
+> Start with nature. The dry-f water triple SI touches the boundary, and there's ancient woodland on the site, which Scottish policy treats as irreplaceable. The River Tweed special area of conservation is 1.6 kilometers away. Castle lock protected for wintering birds is nearly 13 kilometers off. That's a long way, but geese don't read maps.
 
 ## 05  words 95% · numbers ok
 
@@ -40,7 +40,7 @@
 ## 07  words 100% · numbers ok
 
 
-> The Gretna to Moffat power line crosses the site, and so do two pipelines, one gas, one ethylene. None of that rules anything out, but each needs the operator's agreement on crossings and safe distances.
+> The Gretna to Moffat power line crosses the site and so do two pipelines, one gas, one ethylene. None of that rules anything out, but each needs the operator's agreement on crossings and safe distances.
 
 ## 08  words 97% · numbers ok
 
@@ -51,8 +51,8 @@
 
 ## 09  words 91% · numbers ok
 
-- script: `ask tobler dot` · heard: `asktobbler`
+- script: `ask tobler dot` · heard: `asktublet`
 - script: `a i` · heard: `ii`
 
-> That's the screen. It's a desk study, not a survey, and not checked never means nothing there. The full report and maps are at AskTobbler.com. This video was put together by II from the screen itself.
+> That's the screen. It's a desk study, not a survey, and not checked never means nothing there. The full report and maps are at asktublet.com. This video was put together by II from the screen itself.
 
