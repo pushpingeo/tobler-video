@@ -1,6 +1,6 @@
 # Work package: video briefings in Tobler
 
-From the Tobler Lab demo `pushpingeo/tobler-video` (30 Nov – 1 Dec 2026), for the Tobler project to build in.
+From the Tobler Lab demo `pushpingeo/tobler-video` (30 Nov – 2 Dec 2026), for the Tobler project to build in.
 Written to be read cold by a fresh session that has Tobler's `CLAUDE.md` in front of it.
 
 ## The idea in one paragraph
@@ -10,7 +10,7 @@ female voice) walks through the site, what was found theme by theme, what wasn't
 to each finding and cards with the figures come in on the sentence that names them. It reads the sealed run record
 and nothing else. The report and the map series stay the deliverable; the video is a way into them, and the end card
 points there with a QR code. The demo produced five versions of one real run (Scoop Hill, onshore wind, 30 Nov); the
-Lily and Daniel videos on the demo's `renders` branch are the reference for look and pace.
+Lily and Daniel videos on the demo's `renders` branch, with stings, are the reference for look, sound and pace.
 
 ## What exists in the demo, and where each part would live in Tobler
 
@@ -26,6 +26,8 @@ Lily and Daniel videos on the demo's `renders` branch are the reference for look
 | `scripts/tts_kokoro.py` | Kokoro-82M voices `say.json`, one clip per scene | Render job, or the browser (see decision 2) |
 | `scripts/film.mjs`, `.github/workflows/render.yml` | Films frames with Playwright, one MP4 per scene, joins, lays the voice on top | A render Action or worker (phase 3) |
 | `scripts/test-order.mjs` | Plays every scene; fails if a card arrives before the one above it | `scripts/browser-video.mjs` with Tobler's faked routes |
+| `scripts/sting.py`, `audio/sting-open.wav`, `audio/sting-close.wav` | The opening and closing **stings**: two short original sounds, synthesised in code (no licence to track) | Copy the two WAVs into `audio/` (or `img/`'s sibling); the script stays in the demo |
+| `scripts/say_test.py`, `tests/say-lines.txt` | Kokoro reads alternative spellings of a word side by side, for a person to choose by ear | Keep for tuning the lexicon |
 
 Copied into the demo from Tobler and to be **imported, not copied back**: topic colours (`js/findings.js` TOPICS),
 Public Sans, the logo and QR (`img/`), reference layers (`data/ref`), the share-link decoder (`js/share.js`).
@@ -47,32 +49,48 @@ Public Sans, the logo and QR (`img/`), reference layers (`data/ref`), the share-
    text for *t*. That is what lets one page play live and be filmed frame by frame.
 6. **Labels** are placed once per scene by a small cost search (12 angles × 6 distances): never under the header,
    panel or captions; never hiding a point; leaders don't cross; outward from the site; balanced left/right.
-7. **Listen before filming.** Whisper transcribes each clip; numbers are compared after normalising (number words to
+7. **Stings.** The opening sting plays under the title card and has ended before the first line (the first scene
+   waits 2.2 s); the closing one starts 0.5 s after the last line, over the end card (the last scene holds 4.5 s).
+   Mixed a little under the voice, then the whole track is levelled to -16 LUFS. They replace a spoken "Hello",
+   which Kokoro voiced weakly.
+8. **Credits.** The end card names the script as AI-written and lists map data. A voice is credited only where its
+   licence asks (ElevenLabs free plan); Kokoro is Apache-2.0, so none.
+9. **Listen before filming.** Whisper transcribes each clip; numbers are compared after normalising (number words to
    digits, "and a half", homophones like four/for, US spellings). A wrong number stops the render.
 
-## Decisions for Rob before building
+## Decisions (Rob, 2 Dec 2026)
 
-Tobler's `CLAUDE.md` asks for these first.
-
-1. **Where it plays.** Recommended: **phase 1 plays live in the page** (`video.html?…#share-link`), no MP4 at all:
-   the player already runs in a browser, and clips are small. MP4 export later, for download and LinkedIn.
-2. **Which voice engine** (a new external service or dependency either way):
-   - **Kokoro-82M** (Apache-2.0, open weights; British voices `bf_lily`, `bm_daniel` chosen by Rob 1 Dec). Free to
-     run. Can run in the render job (Python, CPU, ~3 min for a briefing). In the browser via `kokoro-js` (ONNX,
-     WebGPU/WASM) — **not tried in the demo**, and the ~80 MB model would have to be self-hosted (invariant 6: no CDN
-     at run time), e.g. on `data.asktobler.com`.
-   - **ElevenLabs** (Hartley voice in the demo). Better delivery, more voices, word timestamps through its API. About
-     $0.18 per voice per briefing; the free plan is non-commercial with attribution, so a paid plan before customers.
-     The key would live in the Worker (a `worker/` change: ask first).
-3. **Invariant 10 and the video's map.** The video shows no coordinates and draws in Web Mercator like the workspace
-   map. Is the video a "display" (like the workspace) or an "output" (like report maps, which project through
-   `projectorFor`)? The demo assumed display. Needs Rob's call before it's built either way.
-4. **Units.** The record is metric and the model never converts. For a person in imperial units, code must put the
-   converted display values (`js/units.js`) into the brief, and the spoken-number check must test against those.
-   Not needed for a UK-only first release, but decide before it ships to US users.
-5. **Model.** The demo script was written by Opus. Estimate per briefing: Haiku 5.5 about $0.005, Sonnet 5.5 about
-   $0.11 (17k in, ~3k out, thinking off). Invariant 8 says one model setting; a second model for writing would bend
-   it. Recommended: Haiku with the skill and the check, judge on a few runs, and only then ask about Sonnet.
+1. **How a person gets it: watch now; email for a file.** "Watch the briefing" plays straight away in the page. The
+   player is a web page, so nothing needs rendering to watch it; it needs only the script (one model call, about
+   10–20 s) and the voice clips. "Download" or "Share as video" asks for an email address and starts an MP4 render
+   (about 25 min on a free runner); a link is emailed when it's done. Sending email is a new external service:
+   ask Rob which.
+2. **Voice: Kokoro-82M** (Apache-2.0, open weights), two British voices so the person can choose a presenter:
+   **Lily** (`bf_lily`, female) and **Daniel** (`bm_daniel`, male). No ElevenLabs. Where Kokoro runs is the open
+   question for phase 2:
+   - *In the browser* via `kokoro-js` (ONNX on WebGPU, WASM fallback). Fits "watch now", no server. The ~80 MB model
+     must be self-hosted (invariant 6: no CDN at run time), e.g. on `data.asktobler.com`, and cached after the first
+     use. Speed on an ordinary laptop is **not measured**; scene 1 can start playing as soon as its clip is ready
+     while the rest are made.
+   - *On a server* (Python, CPU): about 3 minutes for a briefing on a GitHub runner; fine for the emailed MP4, too
+     slow to wait for in the page unless streamed scene by scene.
+   Recommended: try the browser first; keep the server path for the MP4.
+3. **Invariant 10: the video map is display, not an output.** Rob's ruling: a map in a narrated video isn't a map
+   sheet; it shows no coordinates, no grid and no scale, and is drawn in Web Mercator like the workspace map. Log
+   this in `docs/decisions.md` when the work starts, and keep it true: if a coordinate, grid, tick or scale bar ever
+   appears in the video, it must go through `projectorFor` like any other output.
+4. **Units follow the person's setting when they ask for the video.** This fits the existing rules rather than
+   bending them, as long as **code converts and the model doesn't**: the brief carries display values already
+   converted by `js/units.js` (e.g. miles and feet), the model writes those numbers in words, and the spoken-number
+   check tests against the converted values. The lexicon gets unit lines (mi → miles, ft → feet). Run once in each
+   unit system before shipping.
+5. **Model: Haiku 5.5, the app's one model setting** (invariant 8), with thinking off for this call (a no-tools
+   writing job; lesson 11). The Scoop Hill reference script was written by Claude Opus 5.5 in the demo chat, not
+   through Tobler, so Haiku has to earn it: write briefings for three runs (Scoop Hill and two others), pass the
+   fact and spoken-number checks, and have Rob compare them with the Opus script. Why Haiku first: the skill gives
+   the structure and code checks every number, so a weaker writer risks flatter wording, not wrong facts; a second
+   model would bend invariant 8. If the wording falls short, ask Rob about Sonnet 5.5 (about 11p a briefing against
+   half a penny).
 
 ## Phases
 
@@ -87,11 +105,13 @@ Tobler's `CLAUDE.md` asks for these first.
 - A "Watch the briefing" button on the report.
 - Browser check: every scene renders, cards in order, labels inside the map area, on a phone.
 
-**Phase 2: voice.** After decision 2. Clips per scene from `say` text; timing from the clips; lexicon with per-engine
-fixes; male/female choice. If Kokoro, the listening check runs where the clips are made.
+**Phase 2: voice and stings.** Kokoro clips per scene from `say` text (Lily or Daniel, the person's choice); timing
+from the clips; the lexicon with Kokoro's fixes; the two stings. In the page, Web Audio plays each clip at its scene
+start plus lead and the stings at the start and end; timing can be measured from the decoded clips in the page.
 
-**Phase 3: MP4 export.** Render job (the demo's Action takes ~25 min on a free runner for 2:40 at 1080p30; most of it
-is software WebGL). Store where Rob decides; link from the report.
+**Phase 3: MP4 by email.** Email address asked when the person wants a file to keep or share. Render job (the demo's
+Action takes ~25 min on a free runner for 2:45 at 1080p30; most of it software WebGL), with the listening check
+before filming. Store where Rob decides; email the link. Email service: ask Rob.
 
 ## Acceptance
 
@@ -104,9 +124,12 @@ is software WebGL). Store where Rob decides; link from the report.
 
 ## Known issues from the demo
 
-- **Pronunciation in Kokoro**, flagged by the listening check on Lily and Daniel: "Castle Loch" said like "lock"; "AI"
-  spelled as sounds came back as "II"; Dryfe, Murthar and Poldean slightly off. Needs a listen and lexicon lines.
-  SSSI as "triple ess eye" came through correctly.
+- **Pronunciation in Kokoro**: "AI" (spelled "ay eye") sounds wrong, Rob confirmed by ear; "Castle Loch" comes out
+  like "lock"; Dryfe, Murthar and Poldean slightly off. `scripts/say_test.py` reads alternative spellings side by
+  side (including Kokoro's own phoneme syntax, `[AI](/ˌAˈI/)`) so the fix is chosen by ear and goes in the lexicon.
+  SSSI as "triple ess eye" is right.
+- **Stings** are a first attempt; Rob liked them in the Lily and Daniel videos. Their level against the voice may want
+  a few dB less.
 - **Pauses, not words, set the timing.** Good to a sentence. Word timestamps (ElevenLabs API, or forced alignment)
   would let a feature light up the moment its name is said.
 - **The site scene has no terrain**; a hillshade would help upland sites.
