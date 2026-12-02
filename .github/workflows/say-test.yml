@@ -1,0 +1,26 @@
+name: say-test
+# Kokoro reads tests/say-lines.txt in each voice; the MP3s go to the renders branch (say-tests/) for a person to hear.
+on:
+  workflow_dispatch:
+    inputs:
+      voices: { description: "Kokoro voices", default: "bf_lily bm_daniel" }
+permissions: { contents: write }
+jobs:
+  say:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
+      - run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "kokoro>=0.9" soundfile
+          python scripts/say_test.py tests/say-lines.txt ${{ inputs.voices }}
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/s && cp out/say-test-*.mp3 /tmp/s/ && cp tests/say-lines.txt /tmp/s/
+          git fetch --depth 1 origin renders && git checkout -f -B renders FETCH_HEAD
+          mkdir -p say-tests && cp /tmp/s/* say-tests/
+          git add say-tests && git commit -qm "say test ${GITHUB_SHA::7}" && for i in 1 2 3; do git pull -q --rebase origin renders && git push -q origin renders && break; sleep 5; done
